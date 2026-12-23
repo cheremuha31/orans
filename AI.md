@@ -8,8 +8,8 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
-| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 73 |
-| GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The interface: panels, settings, the list of prayers. Reviewed the engine | 9 |
+| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 74 |
+| GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The interface: panels, settings, the list of prayers. Reviewed the engine | 10 |
 
 ## Prays while it runs
 
@@ -100,6 +100,7 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `tsconfig.json`
 - `web/app.js`
 - `web/assets/README.md`
+- `web/index.html`
 - `web/lection.js`
 - `web/manifest.webmanifest`
 - `web/nave.css`
@@ -117,6 +118,7 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `web/index.html`
 - `web/lection.js`
 - `web/nave.css`
+- `web/nave.js`
 - `web/settings.js`
 - `web/style.css`
 

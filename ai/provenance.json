@@ -72,6 +72,7 @@
         "tsconfig.json",
         "web/app.js",
         "web/assets/README.md",
+        "web/index.html",
         "web/lection.js",
         "web/manifest.webmanifest",
         "web/nave.css",
@@ -94,6 +95,7 @@
         "web/index.html",
         "web/lection.js",
         "web/nave.css",
+        "web/nave.js",
         "web/settings.js",
         "web/style.css"
       ]

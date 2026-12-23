@@ -76,6 +76,23 @@ export function coAuthors(message: string, about: Record<string, Pick<Model, "na
     })
 }
 
+/** A commit by one model: every file it changes must name that model. With several models it is not known who did what. */
+export function unnamed(message: string, marks: Record<string, string | null>): string[] {
+  const authors = new Set([...message.matchAll(/^AI-Model:\s*(.+?)\s*$/gm)].flatMap(([, mark]) => mark.replace(/\s*\([^)]*\)/g, "").split(/\s*,\s*/)))
+  const [author] = authors
+  if (authors.size !== 1 || /^none\b/.test(author)) return []
+  return Object.entries(marks)
+    .filter(([, mark]) => mark !== null && !/^none\b/.test(mark) && !mark.split(/\s*,\s*/).includes(author))
+    .map(([path]) => `${path} was changed by ${author}, but its AI-Model line does not say so`)
+}
+
+/** The marks of the files in the commit that is being made. */
+function stagedMarks(): Record<string, string | null> {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+  const paths = git("diff", "--cached", "--name-only", "--diff-filter=AM", "-z").split("\0").filter((path) => path && path !== generated.page)
+  return Object.fromEntries(paths.map((path) => [path, unmarked[path] ?? markOf(git("show", `:${path}`))]))
+}
+
 function check(write: boolean): number {
   const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" })
     .split("\0")
@@ -165,11 +182,13 @@ ${Object.entries(notAi)
 if (import.meta.main) {
   const [mode, file] = process.argv.slice(2)
   if (mode === "--commit") {
-    const error = commitError(readFileSync(file, "utf8"), Object.keys(models))
+    const message = readFileSync(file, "utf8")
+    const missing = commitError(message, Object.keys(models))
+    const error = missing ? `${missing}\nAdd a last line like "AI-Model: claude-opus-5-6 (high)", or "AI-Model: none" for a person.` : unnamed(message, stagedMarks()).join("\n")
     if (!error) {
       const trailers = coAuthors(readFileSync(file, "utf8"), models).flatMap((author) => ["--trailer", `Co-authored-by: ${author}`])
       if (trailers.length) execFileSync("git", ["interpret-trailers", "--in-place", "--if-exists", "addIfDifferent", ...trailers, file])
-    } else console.error(`${error}\nAdd a last line like "AI-Model: claude-opus-5-6 (high)", or "AI-Model: none" for a person.`)
+    } else console.error(error)
     process.exitCode = error ? 1 : 0
   } else process.exitCode = check(mode === "--write")
 }

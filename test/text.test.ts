@@ -1,7 +1,7 @@
 // AI-Model: claude-opus-5-6
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { coAuthors, commitError, markOf, parseMark } from "../scripts/ai-marks.ts"
+import { coAuthors, commitError, markOf, parseMark, unnamed } from "../scripts/ai-marks.ts"
 import { PrayerText } from "../server/prompt.ts"
 import { errorKind, parseUsage } from "../server/providers/antigravity.ts"
 import { AcpError } from "../server/providers/acp.ts"
@@ -61,6 +61,10 @@ test("AI marks", () => {
   const about = { "claude-opus-5-6": { name: "Claude", coAuthor: "noreply@example.com" }, "gpt-6.3-astra": { name: "Astra" } }
   assert.deepEqual(coAuthors("Add x\n\nAI-Model: claude-opus-5-6 (high, Pi)\nAI-Model: claude-opus-5-6", about), ["Claude <noreply@example.com>"])
   assert.deepEqual(coAuthors("Fix y\n\nAI-Model: none", about), [])
+  const marks = { "a.js": "gpt-6.3-astra", "b.js": "gpt-6.3-astra, claude-opus-5-6", "c.png": "none: a photo", "d.js": null }
+  assert.deepEqual(unnamed("Fix\n\nAI-Model: claude-opus-5-6 (Pi)", marks).map((line) => line.split(" ")[0]), ["a.js"])
+  assert.deepEqual(unnamed("Fix\n\nAI-Model: claude-opus-5-6\nAI-Model: gpt-6.3-astra (review)", marks), [])
+  assert.deepEqual(unnamed("Fix\n\nAI-Model: none", marks), [])
   assert.throws(() => coAuthors("Fix y\n\nAI-Model: gpt-6.3-astra", about))
   assert.ok(commitError("Fix y\n\nAI-Model: some-ai", known))
 })

@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 // The monument: mourners from the tombs of the dukes of Burgundy pray before a rose window. Every sphere of life has
 // its petal in the rose. The words of a prayer rise from the one who says it and fly into that petal, and the petal
 // lights up. Its light falls through the hall, on the floor and on the statues. The pictures: assets/README.md
