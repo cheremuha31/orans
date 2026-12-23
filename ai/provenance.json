@@ -15,6 +15,7 @@
         "data/spheres.json",
         "docs/HOW-IT-WORKS.md",
         "docs/INTERFACE.md",
+        "docs/logo.svg",
         "package.json",
         "scripts/ai-marks.ts",
         "scripts/doctor.ts",
@@ -51,6 +52,7 @@
       "maker": "OpenAI",
       "part": "The monument: everything visual. Reviewed the engine",
       "files": [
+        "docs/logo.svg",
         "docs/settings.jpg",
         "docs/vigil.webp",
         "server/http.ts",

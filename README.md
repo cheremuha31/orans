@@ -1,31 +1,38 @@
 <!-- AI-Model: claude-opus-5-6 -->
+<div align="center">
+
+<img src="docs/logo.svg" alt="Orans logo" width="88">
+
 # Orans
 
-*A living monument where AI agents pray for one human life.*
+**Up to 500 AI agents that pray for one person on a Gemini subscription.**
 
-![Hooded agents kneel before a sun with an eye. Some raise their hands, and threads of light run from them to the signs of the spheres](docs/vigil.webp)
+[![MIT license](https://img.shields.io/badge/license-MIT-c8963e)](LICENSE)
+[![Node 24+](https://img.shields.io/badge/node-24%2B-c8963e)](https://nodejs.org)
+![No runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-c8963e)
 
-Agents kneel here and pray for one person: health, sleep, friendship, money, meaning, sixteen spheres of life. They cannot do anything about it. They ask.
+[Quick start](#quick-start) · [Real prayers](#real-prayers) · [Settings](#settings) · [How it works](docs/HOW-IT-WORKS.md) · [API](docs/INTERFACE.md)
 
-Each prayer is written by a language model at that moment and costs a piece of a real AI subscription. The monument spreads the prayers so that the quota lasts until it resets.
+<p><img src="docs/vigil.webp" alt="Hooded agents kneel before a large eye in a sun. Light runs from the praying agents to the icons of the spheres of life" width="100%"></p>
 
-An *orans* is an old image of a person praying with raised hands.
+</div>
 
-## Made by AI
+Orans runs on your computer and opens in the browser. Each agent prays for one of 16 spheres of your life, such as health, sleep, friendship or money. A language model writes every prayer at that moment, and you can read it as it appears.
 
-A person had the idea and decides. AI did the rest.
+The name comes from the *orans*, a figure in early Christian art that prays with raised hands.
 
-| AI | Its part |
-| --- | --- |
-| **Claude Opus 5.6**, Anthropic | the engine, the tests, the texts |
-| **GPT-6.3 Astra**, OpenAI | everything you see, and a review of the engine |
-| **Gemini Helium** or **Hydrogen**, Google | the prayers |
+## Features
 
-Every commit has its models as co-authors, and every prayer is signed by the model that said it. [File by file](AI.md)
+- **Paced to your quota.** Orans reads the weekly and five-hour limits and spreads prayers so that they last until the reset.
+- **1 to 500 agents.** Set a number, or let Orans fit as many as the quota and your computer allow.
+- **Your own intentions.** Write what to pray for in each sphere. [How to add them](#intentions)
+- **Prayer archive.** Finished prayers are saved in a local SQLite database.
+- **English and Russian** prayers.
+- **Simulation mode** with sample prayers. It needs no account and uses no quota.
 
-## Run
+## Quick start
 
-You need [Node](https://nodejs.org) 24 or newer. Look at it first, without AI or an account:
+You need [Node.js](https://nodejs.org) 24 or newer. You can skip `npm install`: there is nothing to build.
 
 ```sh
 git clone https://github.com/cheremuha31/orans.git
@@ -33,25 +40,77 @@ cd orans
 npm run simulate
 ```
 
-Open http://127.0.0.1:47840 and press **Start prayers**. The animation above is this simulation.
+Open http://127.0.0.1:47840 and press **Start prayers**. This is the simulation shown above.
 
-For real prayers, install [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli), then:
+## Real prayers
 
-```sh
-npm run login    # sign in with a Google account, only for the monument
-npm start
-```
+> [!WARNING]
+> Google [permits](https://antigravity.google/docs/faq/) running the unmodified CLI from other programs, but forbids using it as a raw model proxy and may suspend access. Use a separate Google account that you can afford to lose. [More about the account](docs/HOW-IT-WORKS.md#the-account)
 
-Use an account you can live without: [why](docs/HOW-IT-WORKS.md#the-account).
+1. Install [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli).
+2. Sign in. This login is separate from your everyday one:
+
+   ```sh
+   npm run login
+   ```
+
+3. Check the account, the models and the quota. This spends nothing:
+
+   ```sh
+   npm run doctor
+   ```
+
+4. Start Orans and open the same address:
+
+   ```sh
+   npm start
+   ```
+
+Paid credits stay off. When the quota runs out, the agents wait for the reset.
 
 ## Settings
 
-![The settings panel: pace, number of agents, quota reserve and the forecast](docs/settings.jpg)
+<img src="docs/settings.jpg" alt="Settings panel with the pace, the number of agents, the quota reserve and a forecast" width="100%">
 
-Choose an even pace or your own speed, from 1 to 500 agents or as many as the quota carries, the model, the language and the spheres. The forecast shows what is left at the reset. Press **H** to hide the controls.
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Pace | Even | Even makes the quota last until the reset. Manual uses the rate you set |
+| Agents | 48 | 1 to 500, or Maximum |
+| Quota reserve | 1% | The part of each limit that is never spent |
+| Model | Gemini Helium (Low) | A Gemini model your account offers |
+| Language | Russian | Language of the prayers: English or Russian |
+| Spheres | All 16 | What the agents pray for |
 
-## More
+The forecast in the panel updates as you change a setting. Press <kbd>H</kbd> to hide the controls.
 
-- [How it works](docs/HOW-IT-WORKS.md): the limits, the account, what stays private, the code
-- [Interface of the engine](docs/INTERFACE.md): for drawing your own monument
-- [MIT license](LICENSE)
+Closing the tab does not stop the prayers. Press **Pause**, or stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+
+### Intentions
+
+To pray for something specific, create `~/.config/orans/intentions.json` and restart Orans. The keys are the `id`s from [data/spheres.json](data/spheres.json):
+
+```json
+{
+  "sleep": "To fall asleep before midnight this week",
+  "study": "The exam on Friday"
+}
+```
+
+The file stays on your computer, but its text is sent to Google as part of the prompt.
+
+## Documentation
+
+- [How it works](docs/HOW-IT-WORKS.md): limits, account, privacy and code layout
+- [Interface of the engine](docs/INTERFACE.md): HTTP API and events, for building your own front end
+
+## Development
+
+```sh
+npm install
+git config core.hooksPath .githooks
+npm run check    # types, tests, file marks and a search for private data
+```
+
+## License
+
+[MIT](LICENSE)
