@@ -1,6 +1,7 @@
 // AI-Model: gpt-6.3-astra
 import { api, connect } from "./client.js"
-import { vigil } from "./vigil.js"
+import { vigil } from "./sanctum.js"
+import { lection } from "./lection.js"
 import { seals } from "./engraving.js"
 import { settings, number, date } from "./settings.js"
 
@@ -36,6 +37,12 @@ const signature = (by) =>
   by.kind === "simulation" ? `Simulation (${by.effort}) / Sample by Claude Opus 5.6` : `${by.name} (${by.effort}) / ${by.harness}`
 const modelName = (by) => (by.kind === "simulation" ? "Simulation" : `${by.name} (${by.effort})`)
 const plural = (n, label) => `${number(n)} ${label}${n === 1 ? "" : "s"}`
+const readWords = lection(
+  $("lection"),
+  ({ live, value }) => live ? open("agent", value.id) : open("prayer", value),
+  sphereName,
+  signature
+)
 const draw = vigil(
   $("scene"),
   (item) => open(item.id ? "agent" : "sphere", item.id || item.sphere),
@@ -45,8 +52,12 @@ const draw = vigil(
     tip.hidden = !item || (!a && !item.sphere)
     if (tip.hidden) return
     tip.textContent = a ? `Agent ${a.id} / ${sphereName(a.sphere)} / ${a.phase}` : sphereName(item.sphere)
-    tip.style.left = `clamp(${tip.offsetWidth / 2 + 5}px,${50 + (50 * item.x) / half}%,calc(100% - ${tip.offsetWidth / 2 + 5}px))`
-    tip.style.top = `${$("scene").offsetTop + ((item.y - (item.size || 22) - 9) * $("scene").clientHeight) / 1000}px`
+    const scene = $("scene")
+    const x = scene.offsetLeft + scene.clientWidth * (.5 + item.x / (2 * half))
+    const y = scene.offsetTop + ((item.y - (item.size || 22) - 9) * scene.clientHeight) / 1000
+    const margin = tip.offsetWidth / 2 + 5
+    tip.style.left = `${Math.max(margin, Math.min(main.clientWidth - margin, x))}px`
+    tip.style.top = `${Math.max(tip.offsetHeight + 5, y)}px`
   }
 )
 
@@ -69,6 +80,7 @@ function render() {
   $("notice").hidden = !message
   text("notice", message)
   if (!state) return
+  readWords(state, connected)
   draw(state, connected)
   const { by, simulation, plan, settings: s, agents } = state
   const running = s.praying,
@@ -76,7 +88,7 @@ function render() {
   const count = plural(agents.length, "agent")
   const caption = captionFor(status.kind, count, active.length, running)
   const quiet = main.classList.contains("quiet")
-  const liveModels = quiet && [...new Set(active.map((a) => modelName(a.by)))].join(", ")
+  const liveModels = quiet && [...new Set(active.filter((a) => a.by).map((a) => modelName(a.by)))].join(", ")
   text("topline", quiet ? `${liveModels || modelName(by)} / ${caption}` : state.recent.length || active.length ? caption : "")
   text("model", modelName(by))
   text("creditLabel", simulation && innerWidth > 540 ? "No live AI / Credits" : "AI credits")

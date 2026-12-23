@@ -1,0 +1,342 @@
+/* AI-Model: gpt-6.3-astra */
+:root {
+  --night: #090b10;
+  --vellum: #f2e6cb;
+  --ink-muted: #b6ab99;
+  --rule: #493f33;
+  --fire: #f0bd72;
+  --shade: #0b0d11;
+}
+
+main {
+  background: var(--night);
+}
+
+#scene.dimensional {
+  top: 0;
+  height: 100%;
+  mask-image: linear-gradient(to bottom, var(--bg) 86%, transparent 100%);
+}
+
+#scene.dimensional::after {
+  content: none;
+}
+
+#scene.dimensional #nave,
+#scene.dimensional #choir {
+  display: block;
+}
+
+main:not(.quiet).has-words #scene {
+  width: 69%;
+  height: 91%;
+  top: 4%;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, var(--bg) 5%, var(--bg) 91%, transparent 100%),
+    linear-gradient(to right, var(--bg) 90%, transparent 100%);
+  mask-composite: intersect;
+}
+
+main:not(.quiet).has-words #inscription {
+  display: none;
+}
+
+main:not(.quiet).has-words #topline {
+  left: 34.5%;
+  max-width: 30%;
+}
+
+#lection {
+  position: absolute;
+  top: max(86px, 11%);
+  right: var(--pad);
+  bottom: max(94px, 12%);
+  width: calc(31% - var(--pad));
+  display: flex;
+  flex-direction: column;
+  color: var(--vellum);
+  min-height: 0;
+}
+
+#lection[hidden],
+.quiet #lection {
+  display: none;
+}
+
+.lection-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lection-heading h2 {
+  font: 400 clamp(27px, 2.45vw, 42px)/1.05 var(--serif);
+  letter-spacing: -.025em;
+}
+
+.lection-heading > span {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.lection-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rule) transparent;
+  scrollbar-width: thin;
+  padding-right: 12px;
+  overflow-anchor: none;
+}
+
+.lection-list article {
+  padding: 20px 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lection-list article:last-child {
+  border-bottom: 0;
+}
+
+.lection-source {
+  display: flex;
+  width: 100%;
+  min-height: 30px;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.lection-source span:last-child {
+  color: var(--fire);
+}
+
+.lection-list p {
+  margin: 6px 0 11px;
+  font: 400 clamp(19px, 1.56vw, 27px)/1.4 var(--serif);
+  letter-spacing: -.008em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.lection-list article:first-child p {
+  font-size: clamp(23px, 1.96vw, 33px);
+  line-height: 1.32;
+}
+
+.lection-list small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lection-list .speaking p::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: .86em;
+  margin-inline-start: 3px;
+  vertical-align: -.04em;
+  background: var(--fire);
+}
+
+.quiet #scene.dimensional {
+  width: 100%;
+  height: 100%;
+  top: 0;
+  mask-image: none;
+}
+
+main:not(.has-words):not(.quiet) #scene.dimensional {
+  height: 84%;
+  top: 1.5%;
+}
+
+main:not(.has-words):not(.quiet) #inscription {
+  bottom: 10.8%;
+}
+
+#tooltip {
+  z-index: 3;
+}
+
+header, footer, #notice {
+  z-index: 4;
+}
+
+@media (max-width: 1050px) and (min-width: 761px) {
+  main:not(.quiet).has-words #scene {
+    width: 65%;
+  }
+
+  main:not(.quiet).has-words #topline {
+    left: 32.5%;
+  }
+
+  #lection {
+    width: calc(35% - var(--pad));
+  }
+
+  .lection-list article:first-child p {
+    font-size: 22px;
+  }
+
+  .lection-list p {
+    font-size: 19px;
+  }
+
+  .lection-list {
+    padding-right: 7px;
+  }
+}
+
+@media (max-width: 760px) {
+  main:not(.quiet).has-words #scene {
+    width: 100%;
+    top: 55px;
+    height: calc(58% - 40px);
+    mask-image: linear-gradient(to bottom, transparent, var(--bg) 6%, var(--bg) 91%, transparent);
+  }
+
+  main:not(.quiet).has-words #topline {
+    left: 50%;
+    top: 54px;
+    max-width: 94%;
+    font-size: 12px;
+  }
+
+  #lection {
+    top: 59%;
+    bottom: max(104px, calc(11% + env(safe-area-inset-bottom, 0px)));
+    left: var(--pad);
+    right: var(--pad);
+    width: auto;
+  }
+
+  .lection-heading {
+    padding-bottom: 5px;
+  }
+
+  .lection-heading h2 {
+    font-size: 24px;
+  }
+
+  .lection-heading > span {
+    font-size: 12px;
+  }
+
+  .lection-list {
+    padding-right: 6px;
+    padding-bottom: 18px;
+    scroll-padding-bottom: 18px;
+  }
+
+  .lection-list article {
+    padding: 8px 0 14px;
+  }
+
+  .lection-source {
+    min-height: 26px;
+    font-size: 12px;
+  }
+
+  .lection-list p,
+  .lection-list article:first-child p {
+    font-size: clamp(18px, 4.8vw, 23px);
+    line-height: 1.29;
+    margin: 3px 0 6px;
+  }
+
+  .lection-list small {
+    font-size: 11.5px;
+  }
+
+  main:not(.has-words):not(.quiet) #scene.dimensional {
+    top: 48px;
+    height: calc(79% - 48px);
+  }
+
+  main:not(.has-words):not(.quiet) #inscription {
+    bottom: 12%;
+  }
+
+  #tooltip {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 761px) {
+  #lection {
+    top: 60px;
+    bottom: 62px;
+  }
+
+  .lection-heading h2 {
+    font-size: 25px;
+  }
+
+  .lection-heading {
+    padding-bottom: 6px;
+  }
+
+  .lection-list article {
+    padding: 9px 0 12px;
+  }
+
+  .lection-list p,
+  .lection-list article:first-child p {
+    font-size: 18px;
+  }
+
+  main:not(.quiet).has-words #scene {
+    top: 4%;
+    height: 88%;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 600px) {
+  main:not(.quiet).has-words #scene {
+    top: 46px;
+    height: calc(54% - 38px);
+  }
+
+  main:not(.quiet).has-words #topline {
+    top: 42px;
+    font-size: 11px;
+  }
+
+  #lection {
+    top: 55%;
+    bottom: max(72px, calc(60px + env(safe-area-inset-bottom, 0px)));
+  }
+
+  .lection-heading {
+    display: none;
+  }
+
+  .lection-list article {
+    padding: 4px 0 10px;
+  }
+
+  .lection-list p,
+  .lection-list article:first-child p {
+    font-size: 17px;
+    line-height: 1.24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lection-list {
+    scroll-behavior: auto;
+  }
+}
