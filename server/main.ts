@@ -1,53 +1,106 @@
 // AI-Model: claude-opus-5-6
+import { spawn } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
-import { configDir, dataDir, readConfig, root } from "./config.ts"
+import { configDir, dataDir, isInstalled, readConfig, readSource, root, saveSource, supplicant } from "./config.ts"
+import { House } from "./house.ts"
 import { makeServer } from "./http.ts"
 import { Intentions } from "./intentions.ts"
-import { Monument, type SphereText } from "./monument.ts"
+import type { SphereText } from "./monument.ts"
 import { readProvenance } from "./provenance.ts"
 import { Antigravity } from "./providers/antigravity.ts"
+import { AntigravityLogin } from "./providers/login.ts"
+import { OpenAi } from "./providers/openai.ts"
 import { Simulation } from "./providers/simulation.ts"
-import { defaultSettings } from "./settings.ts"
 import { Store } from "./store.ts"
 
-const { values } = parseArgs({ options: { simulate: { type: "boolean", default: false }, port: { type: "string" } } })
+const { values } = parseArgs({
+  options: {
+    /** Only the simulation, for work on the visuals. */
+    simulate: { type: "boolean", default: false },
+    /** Shows the monument in the browser. When Orans runs already, only this. */
+    open: { type: "boolean", default: false },
+    port: { type: "string" },
+  },
+})
 const config = readConfig()
 const port = Number(values.port ?? process.env.PORT ?? config.port)
-// invented prayers never mix with real ones
-const data = values.simulate ? join(dataDir, "simulation") : dataDir
+// not 127.0.0.1: the sign-in of OpenRouter comes back to localhost, and a browser keeps the two apart
+const address = `http://localhost:${port}`
 
-const spheres = JSON.parse(readFileSync(join(root, "data/spheres.json"), "utf8")) as SphereText[]
-const ids = spheres.map(({ id }) => id)
-const store = new Store(join(data, "orans.db"))
-const intentions = new Intentions(join(values.simulate ? data : configDir, "intentions.json"))
-const provider = values.simulate ? new Simulation() : new Antigravity(config)
-const defaults = defaultSettings(values.simulate ? "simulation-low" : "gemini-helium-low", ids)
-const monument = new Monument({ provider, store, intentions, spheres, defaults })
+const house = new House({
+  spheres: JSON.parse(readFileSync(join(root, "data/spheres.json"), "utf8")) as SphereText[],
+  intentions: new Intentions(join(values.simulate ? join(dataDir, "simulation") : configDir, "intentions.json")),
+  options: values.simulate ? ["simulation"] : ["simulation", "openrouter", "local", "antigravity"],
+  config: values.simulate ? { kind: "simulation" } : readSource(),
+  save: values.simulate ? () => {} : saveSource,
+  // invented prayers never mix with real ones
+  store: (kind) =>
+    kind === "simulation" ? new Store(join(dataDir, "simulation/orans.db")) : new Store(join(dataDir, "orans.db"), kind === "antigravity" ? "" : `${kind}:`),
+  provider: ({ kind, openrouterKey, localUrl, localKey, localPerDay }, store) => {
+    if (kind === "antigravity") return new Antigravity(config)
+    const said = (since: number) => store.since(since)
+    if (kind === "openrouter") return new OpenAi({ kind, system: supplicant(), key: openrouterKey, said })
+    if (kind === "local") return new OpenAi({ kind, system: supplicant(), url: localUrl, key: localKey, perDay: localPerDay, said })
+    return new Simulation()
+  },
+  provenance: readProvenance,
+  // the first start shows at once what it is
+  firstSettings: (kind) => (kind === "simulation" && !values.simulate ? { praying: true, pace: "manual", speed: 20 } : {}),
+  installed: () => isInstalled(config.agy),
+})
+const login = new AntigravityLogin(new Antigravity(config))
 
 const built = join(root, "web/dist")
 const web = existsSync(built) ? built : join(root, "web")
-const server = makeServer({ monument, store, intentions, spheres: ids, provenance: () => readProvenance(store), web })
+const server = makeServer({ house, web, login: values.simulate ? undefined : login, quit: () => void stop() })
 
-server.once("error", (error: NodeJS.ErrnoException) => {
-  console.error(error.code === "EADDRINUSE" ? `Port ${port} is busy: Orans may be running already. Another one: --port 47841` : error)
+function openBrowser(): void {
+  const [program, ...args] = { darwin: ["open"], win32: ["cmd", "/c", "start", ""] }[process.platform as string] ?? ["xdg-open"]
+  const child = spawn(program, [...args, address], { detached: true, stdio: "ignore" })
+  child.once("error", () => console.log(`Open ${address} in a browser.`))
+  child.unref()
+}
+
+/** Is it this program that has the port? */
+async function runsAlready(): Promise<boolean> {
+  try {
+    const state = (await (await fetch(`http://127.0.0.1:${port}/api/state`, { signal: AbortSignal.timeout(3000) })).json()) as { spheres?: unknown }
+    return Array.isArray(state.spheres)
+  } catch {
+    return false
+  }
+}
+
+server.once("error", async (error: NodeJS.ErrnoException) => {
+  if (error.code !== "EADDRINUSE") {
+    console.error(error)
+    process.exit(1)
+  }
+  if (values.open && (await runsAlready())) {
+    console.log(`Orans is running already: ${address}`)
+    openBrowser()
+    return
+  }
+  console.error(`Port ${port} is busy: Orans may be running already. Another one: --port 47841`)
   process.exit(1)
 })
 // the port first: a second copy must not start agents
 server.listen(port, "127.0.0.1", () => {
-  console.log(`Orans: http://127.0.0.1:${port}${values.simulate ? " (simulation, no AI is running)" : ""}`)
-  void monument.start()
+  console.log(`Orans: ${address}${values.simulate ? " (simulation, no AI is running)" : ""}`)
+  if (values.open) openBrowser()
+  void house.start()
 })
 
 let stopping = false
 async function stop(): Promise<void> {
   if (stopping) return process.exit(1)
   stopping = true
+  login.cancel()
   server.close()
   server.closeAllConnections()
-  await monument.stop()
-  store.close()
+  await house.stop()
   process.exit(0)
 }
 process.on("SIGINT", () => void stop())

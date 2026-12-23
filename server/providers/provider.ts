@@ -4,6 +4,7 @@ import type { Author, ModelOption, QuotaWindow, Usage } from "../../shared/types
 export interface PrayerRequest {
   agent: number
   model: string
+  sphere?: string
   prompt: string
   /** The private text in the prompt, if any. What knows it must not be used for prayers without it. */
   intention: string | null
@@ -14,6 +15,8 @@ export interface PrayerRequest {
 export interface PrayerAnswer {
   text: string
   usage: Usage
+  /** When another model answered than the one that was asked. */
+  by?: Author
 }
 
 /** What runs the models. */

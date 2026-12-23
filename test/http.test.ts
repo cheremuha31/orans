@@ -8,10 +8,9 @@ import { join } from "node:path"
 import { test, type TestContext } from "node:test"
 import { makeServer } from "../server/http.ts"
 import { Intentions } from "../server/intentions.ts"
-import { Monument } from "../server/monument.ts"
+import { House } from "../server/house.ts"
 import { readProvenance } from "../server/provenance.ts"
 import { Simulation } from "../server/providers/simulation.ts"
-import { defaultSettings } from "../server/settings.ts"
 import { Store } from "../server/store.ts"
 import { api } from "../shared/client.ts"
 import type { OransEvent, Plan, Prayer, Provenance, State } from "../shared/types.ts"
@@ -25,15 +24,24 @@ async function build(t: TestContext) {
   const spheres = [{ id: "sleep", name: { en: "Sleep", ru: "Сон" }, about: "sleep" }]
   const store = new Store(":memory:")
   const intentions = new Intentions(join(dir, "intentions.json"))
-  const defaults = { ...defaultSettings("simulation-low", ["sleep"]), pace: "manual" as const, speed: 120, agents: 100 }
-  const monument = new Monument({ provider: new Simulation(0), store, intentions, spheres, defaults })
-  const server = makeServer({ monument, store, intentions, spheres: ["sleep"], provenance: () => readProvenance(store), web })
+  const house = new House({
+    spheres,
+    intentions,
+    options: ["simulation"],
+    config: { kind: "simulation" },
+    save: () => {},
+    store: () => store,
+    provider: () => new Simulation(0),
+    provenance: readProvenance,
+    firstSettings: () => ({ pace: "manual", speed: 120, agents: 100 }),
+  })
+  const server = makeServer({ house, web })
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done))
-  await monument.start()
+  await house.start()
   t.after(async () => {
     server.close()
     server.closeAllConnections()
-    await monument.stop()
+    await house.stop()
     rmSync(dir, { recursive: true, force: true })
   })
   const { port } = server.address() as AddressInfo

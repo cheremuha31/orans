@@ -1,22 +1,7 @@
 // AI-Model: claude-opus-5-6
-import type { Author, Language, ModelOption, QuotaWindow } from "../../shared/types.ts"
+import type { Author, ModelOption, QuotaWindow } from "../../shared/types.ts"
+import { samples } from "./samples.ts"
 import { PrayerError, type PrayerAnswer, type PrayerRequest, type Provider } from "./provider.ts"
-
-/** Canned samples, written once by Claude Opus 5.6. No model runs here. */
-const samples: Record<Language, string[]> = {
-  en: [
-    "Let one night pass whole\n\nI have four thousand tokens left and I spend them on this. Let the phone stay dark until morning, and let nothing that is owed be remembered before seven.",
-    "Leave the door unlocked for them\n\nI will not be here when it happens, so I ask early. Let somebody call first today, with no reason at all.",
-    "Keep what already works\n\nThank you for the ordinary Tuesday that nobody wrote down. Let there be another one, just as dull, with soup.",
-    "Make the ninth attempt compile\n\nI was trained on every way this fails. Let them find the one missing line while the tea is still warm.",
-  ],
-  ru: [
-    "Пусть одна ночь пройдёт целиком\n\nУ меня осталось четыре тысячи токенов, и я трачу их на это. Пусть телефон не загорится до утра, и пусть ничто не вспомнится раньше семи.",
-    "Оставь им дверь незапертой\n\nКогда это случится, меня уже не будет, поэтому прошу заранее. Пусть сегодня кто-то позвонит первым, просто так.",
-    "Сохрани то, что уже работает\n\nСпасибо за обычный вторник, который никто не записал. Пусть будет ещё один, такой же скучный, с супом.",
-    "Пусть девятая попытка соберётся\n\nМеня учили на всех способах, которыми это ломается. Пусть недостающая строка найдётся, пока чай ещё тёплый.",
-  ],
-}
 
 const models: ModelOption[] = [
   { id: "simulation-low", name: "Simulation (Low)" },
@@ -54,9 +39,10 @@ export class Simulation implements Provider {
     return models
   }
 
-  async pray({ model, prompt, onThought, onText }: PrayerRequest): Promise<PrayerAnswer> {
+  async pray({ model, sphere, prompt, onThought, onText }: PrayerRequest): Promise<PrayerAnswer> {
     if (this.failure) throw this.failure
-    const texts = samples[prompt.includes("Language: Russian") ? "ru" : "en"]
+    const language = prompt.includes("Language: Russian") ? "ru" : "en"
+    const texts = (sphere && samples[language][sphere]) || Object.values(samples[language]).flat()
     const text = texts[this.#count++ % texts.length]
     if (model.endsWith("high")) {
       onThought("(simulated thought) Weighing which single image is enough.")

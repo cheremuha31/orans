@@ -14,5 +14,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server", "shared", "scripts", "test"]
+  "include": ["server", "shared", "browser", "scripts", "test"]
 }

@@ -5,13 +5,13 @@
 
 # Orans
 
-**Up to 500 AI agents that pray for one person on a Gemini subscription.**
+**Up to 500 AI agents that pray for one person.**
 
 [![MIT license](https://img.shields.io/badge/license-MIT-c8963e)](LICENSE)
 [![Node 24+](https://img.shields.io/badge/node-24%2B-c8963e)](https://nodejs.org)
 ![No runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-c8963e)
 
-[Quick start](#quick-start) · [Real prayers](#real-prayers) · [Settings](#settings) · [How it works](docs/HOW-IT-WORKS.md) · [API](docs/INTERFACE.md)
+[Quick start](#quick-start) · [Who prays](#who-prays) · [Settings](#settings) · [How it works](docs/HOW-IT-WORKS.md) · [API](docs/INTERFACE.md)
 
 <p><img src="docs/vigil.webp" alt="A 3D temple where hooded agents kneel before a large eye in a sun. The prayers appear on the right as they are written" width="100%"></p>
 
@@ -28,45 +28,46 @@ The name comes from the *orans*, a figure in early Christian art that prays with
 - **Your own intentions.** Write what to pray for in each sphere. [How to add them](#intentions)
 - **Prayer archive.** Finished prayers are saved in a local SQLite database.
 - **English and Russian** prayers.
-- **Simulation mode** with sample prayers. It needs no account and uses no quota.
+- **Simulation** with sample prayers. It needs no account and uses no quota.
+- **Runs in a browser tab too.** The same engine works as a website, with nothing to install.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 24 or newer. You can skip `npm install`: there is nothing to build.
+You need [Node.js](https://nodejs.org) 24 or newer. There is nothing to build.
 
 ```sh
 git clone https://github.com/cheremuha31/orans.git
 cd orans
-npm run simulate
+npm start
 ```
 
-Open http://127.0.0.1:47840 and press **Start prayers**. This is the simulation shown above.
+Your browser opens with a simulation. Press **Connect real AI** to choose who prays. Everything else is done in the interface.
 
-## Real prayers
+On Linux, `npm run app` puts Orans into the application menu, so that the terminal is no longer needed. When Orans is already running, it only opens the page. To stop it: **Who prays**, then **Quit Orans**.
+
+## Who prays
+
+| | What you need | Prayers a day |
+| --- | --- | --- |
+| **Simulation** | Nothing | Samples, no AI |
+| **OpenRouter** | A free account, one button to sign in | [50](https://openrouter.ai/docs/api/reference/limits), or 1000 if you ever bought $10 of credits |
+| **Model on this computer** | [Ollama](https://ollama.com/download), LM Studio or another server with the OpenAI API | As many as you allow |
+| **Google Antigravity** | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) and a Google AI plan | Thousands on Google AI Pro |
+
+With OpenRouter only free models are offered, so it cannot spend your credits. They may keep what they are sent. OpenRouter is for people from 18 years.
 
 > [!WARNING]
 > Google [permits](https://antigravity.google/docs/faq/) running the unmodified CLI from other programs, but forbids using it as a raw model proxy and may suspend access. Use a separate Google account that you can afford to lose. [More about the account](docs/HOW-IT-WORKS.md#the-account)
 
-1. Install [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli).
-2. Sign in. This login is separate from your everyday one:
+When the quota runs out, the agents wait for the reset.
 
-   ```sh
-   npm run login
-   ```
+## Website
 
-3. Check the account, the models and the quota. This spends nothing:
+```sh
+npm run site
+```
 
-   ```sh
-   npm run doctor
-   ```
-
-4. Start Orans and open the same address:
-
-   ```sh
-   npm start
-   ```
-
-Paid credits stay off. When the quota runs out, the agents wait for the reset.
+This makes `dist/site`: plain files for any static host. The engine runs in the visitor's tab with the simulation or OpenRouter, so there is no server to pay for and no key of yours in it. Each visitor's key, intentions and prayers stay in their browser. The agents pray while the tab is open.
 
 ## Settings
 
@@ -77,26 +78,17 @@ Paid credits stay off. When the quota runs out, the agents wait for the reset.
 | Pace | Even | Even makes the quota last until the reset. Manual uses the rate you set |
 | Agents | 48 | 1 to 500, or Maximum |
 | Quota reserve | 1% | The part of each limit that is never spent |
-| Model | Gemini Helium (Low) | A Gemini model your account offers |
+| Model | Depends on who prays | A model your account or server offers |
 | Language | Russian | Language of the prayers: English or Russian |
 | Spheres | All 16 | What the agents pray for |
 
 The forecast in the panel updates as you change a setting. Press <kbd>H</kbd> to hide the controls.
 
-Closing the tab does not stop the prayers. Press **Pause**, or stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+Closing the tab does not stop the prayers. Press **Pause**, or quit Orans in **Who prays**.
 
 ### Intentions
 
-To pray for something specific, create `~/.config/orans/intentions.json` and restart Orans. The keys are the `id`s from [data/spheres.json](data/spheres.json):
-
-```json
-{
-  "sleep": "To fall asleep before midnight this week",
-  "study": "The exam on Friday"
-}
-```
-
-The file stays on your computer, but its text is sent to Google as part of the prompt.
+To pray for something specific, open **Spheres**, choose one and write it down. The text stays on your device, but it is sent to the model as part of the prompt.
 
 ## Documentation
 

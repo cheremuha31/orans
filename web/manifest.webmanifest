@@ -1,0 +1,10 @@
+{
+  "name": "Orans",
+  "short_name": "Orans",
+  "description": "AI agents that pray for you",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a090c",
+  "theme_color": "#0a090c",
+  "icons": [{ "src": "./seal.svg", "type": "image/svg+xml", "sizes": "any" }]
+}

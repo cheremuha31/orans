@@ -1,12 +1,11 @@
 // AI-Model: claude-opus-5-6
 import type { Agent, Author, ModelOption, OransEvent, Plan, Prayer, Settings, Sphere, State, Status } from "../shared/types.ts"
-import type { Intentions } from "./intentions.ts"
+import type { Shelf, Wishes } from "./house.ts"
 import { Meter, type Learned } from "./meter.ts"
 import { makePlan } from "./pacing.ts"
 import { prayerPrompt, PrayerText, voices } from "./prompt.ts"
 import { PrayerError, type Provider } from "./providers/provider.ts"
 import { changeSettings } from "./settings.ts"
-import type { Store } from "./store.ts"
 
 const minute = 60_000
 const quotaEvery = 5 * minute
@@ -25,8 +24,8 @@ export type SphereText = Pick<Sphere, "id" | "name" | "about">
 
 export interface MonumentParts {
   provider: Provider
-  store: Store
-  intentions: Intentions
+  store: Shelf
+  intentions: Wishes
   spheres: SphereText[]
   defaults: Settings
 }
@@ -34,8 +33,8 @@ export interface MonumentParts {
 /** The agents, their queue, and the clock that calls them one after another. */
 export class Monument {
   #provider: Provider
-  #store: Store
-  #intentions: Intentions
+  #store: Shelf
+  #intentions: Wishes
   #texts: SphereText[]
   #settings: Settings
   #meter: Meter
@@ -95,14 +94,18 @@ export class Monument {
 
   subscribe(listener: (event: OransEvent) => void): () => void {
     this.#listeners.add(listener)
+    this.viewed()
+    return () => this.#listeners.delete(listener)
+  }
+
+  viewed(): void {
     // a new viewer should not look at an old number; while praying the timer does this
     if (this.#status.kind === "resting" && Date.now() - (this.#meter.readAt ?? 0) > 2 * quotaEvery) {
       this.refreshQuota().catch((error: unknown) => console.error("quota:", message(error)))
     }
-    return () => this.#listeners.delete(listener)
   }
 
-  state(): State {
+  state(): Omit<State, "source"> {
     return {
       simulation: this.#provider.simulation,
       status: this.#status,
@@ -282,9 +285,10 @@ export class Monument {
     this.#update(id, { phase: "thinking", sphere, thought: "", plea: null, words: "", by, personal: intention !== null, nextPrayerAt: null })
     let failure: unknown = null
     try {
-      const { usage } = await this.#provider.pray({
+      const { usage, by: answered } = await this.#provider.pray({
         agent: id,
         model,
+        sphere,
         intention,
         prompt: prayerPrompt({ sphere: this.#spheres().find((one) => one.id === sphere)!, voice, language, intention, ofItself: Math.random() < ofItselfShare }),
         onThought: (thought) => {
@@ -304,7 +308,7 @@ export class Monument {
         language,
         plea: text.plea,
         text: text.text,
-        by,
+        by: answered ?? by,
         usage,
         seconds,
         personal: intention !== null,

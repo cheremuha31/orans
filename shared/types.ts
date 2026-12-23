@@ -120,6 +120,8 @@ export interface QuotaWindow {
   /** Now: the last reading minus what was spent after it. */
   remaining: number
   resetAt: number
+  /** Percent one prayer takes, when the limit counts requests. Otherwise it is learned. */
+  perPrayer?: number
 }
 
 export interface Quota {
@@ -150,8 +152,30 @@ export interface ModelOption {
   name: string
 }
 
+/** Who prays: canned samples, free models of OpenRouter, a model on this computer, or Antigravity CLI. */
+export type SourceKind = "simulation" | "openrouter" | "local" | "antigravity"
+
+/** GET /api/source. Keys are never sent back. */
+export interface Sources {
+  current: SourceKind
+  /** The ones that work here: a browser tab cannot run a CLI. */
+  options: SourceKind[]
+  openrouter: { connected: boolean }
+  local: { url: string; hasKey: boolean; perDay: number }
+  antigravity: { installed: boolean }
+}
+
+/** PUT /api/source. What is left out stays as it was. */
+export interface SourceChange {
+  kind: SourceKind
+  key?: string
+  url?: string
+  perDay?: number
+}
+
 export interface State {
   simulation: boolean
+  source: SourceKind
   status: Status
   settings: Settings
   plan: Plan

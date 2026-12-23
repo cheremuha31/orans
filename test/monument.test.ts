@@ -24,7 +24,7 @@ function build(t: TestContext, change: Partial<Settings> = {}) {
   const make = () => new Monument({ provider, store, intentions, spheres, defaults })
   const monument = make()
   const events: OransEvent[] = []
-  let mirror: State = monument.state()
+  let mirror: State = { ...monument.state(), source: "simulation" }
   monument.subscribe((event) => {
     events.push(event)
     mirror = apply(mirror, structuredClone(event))
@@ -66,7 +66,7 @@ test("agents pray in turn, and the browser sees the same state as the server", a
   assert.ok(agents.every(({ nextPrayerAt, words }) => nextPrayerAt === null && words === ""))
   assert.equal(store.prayers({}).length, recent.length)
 
-  const real = monument.state()
+  const real = { ...monument.state(), source: "simulation" as const }
   assert.deepEqual({ ...mirror(), plan: null, quota: null }, { ...real, plan: null, quota: null })
   assert.equal(mirror().spheres.reduce((sum, sphere) => sum + sphere.prayers, 0), recent.length)
 })

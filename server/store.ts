@@ -7,8 +7,11 @@ import type { Prayer } from "../shared/types.ts"
 /** Prayers and learned numbers, in the private data folder. */
 export class Store {
   #db: DatabaseSync
+  #notes: string
 
-  constructor(path: string) {
+  /** `notes`: a prefix. Every source learns its own numbers and keeps its own settings, the prayers are together. */
+  constructor(path: string, notes = "") {
+    this.#notes = notes
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
     this.#db = new DatabaseSync(path)
     this.#db.exec(`
@@ -36,6 +39,10 @@ export class Store {
     return rows.map(({ id, prayer }) => ({ ...(JSON.parse(prayer) as Omit<Prayer, "id">), id }))
   }
 
+  since(at: number): number {
+    return (this.#db.prepare("SELECT count(*) AS n FROM prayers WHERE at >= ?").get(at) as { n: number }).n
+  }
+
   bySphere(): Map<string, number> {
     const rows = this.#db.prepare("SELECT sphere, count(*) AS n FROM prayers GROUP BY sphere").all() as { sphere: string; n: number }[]
     return new Map(rows.map(({ sphere, n }) => [sphere, n]))
@@ -49,12 +56,12 @@ export class Store {
   }
 
   note<T>(key: string): T | null {
-    const row = this.#db.prepare("SELECT value FROM notes WHERE key = ?").get(key) as { value: string } | undefined
+    const row = this.#db.prepare("SELECT value FROM notes WHERE key = ?").get(this.#notes + key) as { value: string } | undefined
     return row ? (JSON.parse(row.value) as T) : null
   }
 
   setNote(key: string, value: unknown): void {
-    this.#db.prepare("INSERT INTO notes VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(key, JSON.stringify(value))
+    this.#db.prepare("INSERT INTO notes VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(this.#notes + key, JSON.stringify(value))
   }
 
   close(): void {

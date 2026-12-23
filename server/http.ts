@@ -3,11 +3,11 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 import { extname, join, normalize, sep } from "node:path"
-import type { OransEvent, Provenance } from "../shared/types.ts"
-import type { Intentions } from "./intentions.ts"
-import type { Monument } from "./monument.ts"
+import type { OransEvent } from "../shared/types.ts"
+import type { House } from "./house.ts"
+import type { AntigravityLogin } from "./providers/login.ts"
+import { PrayerError } from "./providers/provider.ts"
 import { SettingsError } from "./settings.ts"
-import type { Store } from "./store.ts"
 
 const types: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -15,6 +15,7 @@ const types: Record<string, string> = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -46,11 +47,10 @@ class HttpError extends Error {
 }
 
 export interface Parts {
-  monument: Monument
-  store: Store
-  intentions: Intentions
-  spheres: string[]
-  provenance: () => Provenance
+  house: House
+  login?: Pick<AntigravityLogin, "start" | "finish">
+  /** Stops the program. */
+  quit?: () => void
   /** The built interface. */
   web: string
 }
@@ -58,7 +58,7 @@ export interface Parts {
 export function makeServer(parts: Parts): Server {
   return createServer((request, response) => {
     answer(parts, request, response).catch((error: unknown) => {
-      const status = error instanceof HttpError ? error.status : error instanceof SettingsError ? 400 : 500
+      const status = error instanceof HttpError ? error.status : error instanceof SettingsError || error instanceof PrayerError ? 400 : 500
       if (status === 500) console.error(request.method, request.url, error)
       if (response.headersSent) return response.destroy()
       json(response, { error: error instanceof Error ? error.message : String(error) }, status)
@@ -67,7 +67,7 @@ export function makeServer(parts: Parts): Server {
 }
 
 async function answer(parts: Parts, request: IncomingMessage, response: ServerResponse): Promise<void> {
-  const { monument, store, intentions } = parts
+  const { house, login, quit } = parts
   // only this computer, and no other website through the browser of the owner
   if (!local.test(request.headers.host ?? "")) throw new HttpError(403, "local only")
   const { origin } = request.headers
@@ -83,30 +83,49 @@ async function answer(parts: Parts, request: IncomingMessage, response: ServerRe
       return void response.end(stripTypeScriptTypes(client))
     }
     case "GET /api/state":
-      return json(response, monument.state())
+      return json(response, house.state())
     case "GET /api/events":
-      return stream(monument, request, response)
+      return stream(house, request, response)
     case "PATCH /api/settings":
-      return json(response, monument.change(await body(request)))
+      return json(response, house.change(await body(request)))
     case "POST /api/plan":
-      return json(response, monument.preview(await body(request)))
+      return json(response, house.preview(await body(request)))
     case "GET /api/prayers": {
       const { searchParams } = url
       const limit = Math.min(500, whole(searchParams, "limit") ?? 50)
-      return json(response, store.prayers({ before: whole(searchParams, "before"), sphere: searchParams.get("sphere"), limit }))
+      return json(response, house.prayers({ before: whole(searchParams, "before"), sphere: searchParams.get("sphere"), limit }))
     }
     case "GET /api/provenance":
-      return json(response, parts.provenance())
+      return json(response, house.provenance())
     case "GET /api/intentions":
-      return json(response, intentions.all())
+      return json(response, house.intentions())
     case "PUT /api/intentions": {
       const { sphere, text } = (await body(request)) as { sphere?: unknown; text?: unknown }
-      if (typeof sphere !== "string" || !parts.spheres.includes(sphere)) throw new HttpError(400, "sphere: an id of a sphere")
-      if (typeof text !== "string") throw new HttpError(400, "text: a string")
-      intentions.set(sphere, text)
-      monument.intentionsChanged()
-      return json(response, intentions.all())
+      return json(response, house.setIntention(sphere, text))
     }
+    case "GET /api/source":
+      return json(response, house.sources())
+    case "PUT /api/source":
+      return json(response, await house.choose(await body(request)))
+    case "DELETE /api/source":
+      return json(response, await house.disconnect(((await body(request)) as { kind?: unknown }).kind))
+    case "POST /api/login": {
+      const { code } = (await body(request)) as { code?: unknown }
+      if (!login) throw new HttpError(404, "no sign-in here")
+      if (code !== undefined && (typeof code !== "string" || !code.trim() || /[\r\n]/.test(code.trim()))) throw new HttpError(400, "code: one line of text")
+      try {
+        if (code === undefined) return json(response, { url: await login.start() })
+        await login.finish(code)
+      } catch (error) {
+        throw new HttpError(400, error instanceof Error ? error.message : String(error))
+      }
+      return json(response, {})
+    }
+    case "POST /api/quit":
+      await body(request) // JSON only, so that no other website can do it
+      if (!quit) throw new HttpError(404, "cannot be stopped from here")
+      json(response, {})
+      return quit()
   }
   if (url.pathname.startsWith("/api/")) throw new HttpError(404, "no such address")
   if (request.method !== "GET" && request.method !== "HEAD") throw new HttpError(405, "read only")
@@ -143,14 +162,14 @@ async function body(request: IncomingMessage): Promise<unknown> {
   return value
 }
 
-function stream(monument: Monument, request: IncomingMessage, response: ServerResponse): void {
+function stream(house: House, request: IncomingMessage, response: ServerResponse): void {
   response.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", "x-accel-buffering": "no" })
   const send = (event: OransEvent) => {
     if (response.writableLength > longestBacklog) return void response.destroy()
     response.write(`data: ${JSON.stringify(event)}\n\n`)
   }
-  send({ type: "state", state: monument.state() })
-  const leave = monument.subscribe(send)
+  send({ type: "state", state: house.state() })
+  const leave = house.subscribe(send)
   const alive = setInterval(() => response.write(": \n\n"), 20_000)
   request.on("close", () => {
     clearInterval(alive)

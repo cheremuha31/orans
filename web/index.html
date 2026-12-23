@@ -4,6 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="/source.css">
+  <link rel="manifest" href="/manifest.webmanifest">
   <style>
     :root { color-scheme: dark; --gold: #f4c379 }
     :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
@@ -22,6 +24,7 @@
     <header>
       <h1><img src="/seal.svg" alt="">Orans</h1>
       <nav aria-label="Monument">
+        <button id="source" title="Choose who prays"><svg viewBox="0 0 24 24"><path d="M9 3v6m6-6v6M6 9h12v3a6 6 0 0 1-12 0zm6 9v4"/></svg><span id="sourceLabel">Who prays</span></button>
         <button id="spheres" title="Spheres and agents" aria-label="Spheres and agents"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Spheres</span></button>
         <button id="archive" title="Prayer archive" aria-label="Prayer archive"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Archive</span></button>
         <button id="settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>Settings</span></button>

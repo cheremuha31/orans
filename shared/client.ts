@@ -1,6 +1,6 @@
 // AI-Model: claude-opus-5-6
 /** For the browser: keeps a State up to date from the event stream. No dependencies. */
-import type { Agent, OransEvent, Plan, Prayer, Provenance, Settings, State } from "./types.ts"
+import type { Agent, OransEvent, Plan, Prayer, Provenance, Settings, SourceChange, SourceKind, Sources, State } from "./types.ts"
 
 const recentKept = 60
 
@@ -85,13 +85,22 @@ export const api = {
   intentions: () => send<Record<string, string>>("GET", "/api/intentions"),
   /** An empty text removes it. */
   setIntention: (sphere: string, text: string) => send<Record<string, string>>("PUT", "/api/intentions", { sphere, text }),
+  sources: () => send<Sources>("GET", "/api/source"),
+  /** Tries it first. Rejects with the reason, and the old one stays. */
+  choose: (change: SourceChange) => send<Sources>("PUT", "/api/source", change),
+  /** Forgets the key. */
+  disconnect: (kind: SourceKind) => send<Sources>("DELETE", "/api/source", { kind }),
+  /** Antigravity: the link to open. The rest is not on the website, where no program can run. */
+  startLogin: () => send<{ url: string }>("POST", "/api/login", {}),
+  finishLogin: (code: string) => send<object>("POST", "/api/login", { code }),
+  quit: () => send<object>("POST", "/api/quit", {}),
 }
 
 /**
  * Calls back with every event and the State after it. The browser reconnects by itself,
  * and every connection starts with a full "state" event. Returns a function that disconnects.
  */
-export function connect(onEvent: (state: State, event: OransEvent) => void, onConnection?: (open: boolean) => void): () => void {
+export function connect(onEvent: (state: State, event: OransEvent) => void, onConnection?: (open: boolean, reason?: string) => void): () => void {
   const source = new EventSource("/api/events")
   let state: State | null = null
   source.onmessage = (message) => {

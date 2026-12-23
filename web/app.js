@@ -4,6 +4,7 @@ import { vigil } from "./sanctum.js"
 import { lection } from "./lection.js"
 import { seals } from "./engraving.js"
 import { settings, number, date } from "./settings.js"
+import { finishSignIn, intentionField, sourcePanel } from "./source.js"
 
 const $ = (id) => document.getElementById(id)
 const drawer = $("drawer"),
@@ -28,14 +29,15 @@ let state,
   busy = false,
   reading = null,
   problem = "",
+  offline = "",
   updatePanel,
   current,
   history = []
 const sphereName = (id) => state.spheres.find((s) => s.id === id)?.name.en ?? id
 const agent = (id) => state.agents.find((a) => a.id === id)
 const signature = (by) =>
-  by.kind === "simulation" ? `Simulation (${by.effort}) / Sample by Claude Opus 5.6` : `${by.name} (${by.effort}) / ${by.harness}`
-const modelName = (by) => (by.kind === "simulation" ? "Simulation" : `${by.name} (${by.effort})`)
+  by.kind === "simulation" ? `Simulation (${by.effort}) / Sample by Claude Opus 5.6` : `${modelName(by)} / ${by.harness}`
+const modelName = (by) => (by.kind === "simulation" ? "Simulation" : by.name + (by.effort && ` (${by.effort})`))
 const plural = (n, label) => `${number(n)} ${label}${n === 1 ? "" : "s"}`
 const readWords = lection(
   $("lection"),
@@ -73,15 +75,16 @@ function captionFor(status, count, active, running) {
 
 function render() {
   $("toggle").disabled = busy || !connected
-  for (const id of ["settings", "pace", "spheres", "archive", "credits"]) $(id).disabled = !state
+  for (const id of ["source", "settings", "pace", "spheres", "archive", "credits"]) $(id).disabled = !state
   const status = state?.status
   const fault = connected && ["retrying", "blocked", "exhausted"].includes(status.kind)
-  const message = problem || (fault ? `${status.message || status.kind}${status.until ? ` / Resumes ${date(status.until)}` : ""}` : "")
+  const message = problem || offline || (fault ? `${status.message || status.kind}${status.until ? ` / Resumes ${date(status.until)}` : ""}` : "")
   $("notice").hidden = !message
   text("notice", message)
   if (!state) return
   readWords(state, connected)
   draw(state, connected)
+  text("sourceLabel", state.simulation ? "Connect real AI" : "Who prays")
   const { by, simulation, plan, settings: s, agents } = state
   const running = s.praying,
     active = connected ? agents.filter((a) => a.phase !== "waiting") : []
@@ -161,6 +164,7 @@ function open(page, data, returning = false) {
     archive: "Prayer archive",
     credits: "AI credits",
     settings: "Settings",
+    source: "Who prays",
   }
   text("panelTitle", title[page])
   if (!drawer.open) drawer.showModal()
@@ -193,8 +197,9 @@ function open(page, data, returning = false) {
   if (page === "sphere") {
     const s = state.spheres.find((s) => s.id === data),
       list = node("div")
+    body.append(node("p", s.about))
+    intentionField(body, s.id, state.simulation)
     body.append(
-      node("p", s.about),
       button("Read prayers for this sphere", () => open("archive", s.id), "link"),
       node("h3", "Agents"),
       list
@@ -250,6 +255,7 @@ function open(page, data, returning = false) {
     )
   if (page === "archive") archive(body, data)
   if (page === "credits") credits(body)
+  if (page === "source") sourcePanel(body, () => drawer.close())
   if (page === "settings")
     updatePanel = settings(
       body,
@@ -320,7 +326,8 @@ async function credits(body) {
   body.append(
     node("h3", "Prayer voice"),
     node("p", signature(state.by)),
-    node("p", state.simulation ? "No AI runs in this simulation." : state.by.model)
+    node("p", state.simulation ? "No AI runs in this simulation." : state.by.model),
+    button(state.simulation ? "Connect real AI" : "Choose who prays", () => open("source"), "link")
   )
   try {
     const { made, prayed } = await api.provenance()
@@ -348,7 +355,7 @@ async function credits(body) {
     body.append(node("p", e.message))
   }
 }
-for (const page of ["settings", "spheres", "archive", "credits"]) $(page).onclick = () => open(page)
+for (const page of ["source", "settings", "spheres", "archive", "credits"]) $(page).onclick = () => open(page)
 $("pace").onclick = () => open("settings")
 $("close").onclick = () => drawer.close()
 $("back").onclick = () => {
@@ -381,7 +388,8 @@ connect(
     connected = true
     refresh()
   },
-  (ok) => {
+  (ok, reason = "") => {
+    offline = reason
     if (!ok) {
       connected = false
       text("title", "Reconnecting to the engine")
@@ -389,3 +397,7 @@ connect(
     }
   }
 )
+finishSignIn().catch((e) => {
+  problem = e.message
+  refresh()
+})

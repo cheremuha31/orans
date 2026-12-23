@@ -7,15 +7,23 @@ Antigravity CLI reports what is left in the weekly and the five-hour window. Eac
 
 What a prayer costs is learned from real use: tokens weighted by their API price, compared with how the reported numbers move. The plan is made again after every prayer, so a wrong guess corrects itself. `test/pacing.test.ts` lives through whole weeks with prayers half and twice as expensive as expected.
 
+OpenRouter counts requests, so there a prayer costs one request of the daily limit and nothing has to be learned. A model on your own computer has the daily limit you set.
+
 When the quota is spent, everybody waits for the reset. Paid credits are switched off.
+
+## Who prays
+
+`server/house.ts` keeps one monument and rebuilds it when you choose another source. It tries the new one first; if that fails, the old one goes on. Each source has its own settings. Real prayers share one archive, simulated ones are kept apart.
+
+`browser/client.ts` replaces `shared/client.ts` on the website: the same functions, with the same engine inside the tab. `scripts/site.ts` strips the types and copies the files. Two tabs do not pray at once.
 
 ## The agents
 
-One process of the official CLI serves all agents over the Agent Client Protocol, each agent in its own session. They have no tools and an empty folder. What they are told is in [agents/supplicant.md](../agents/supplicant.md).
+With Antigravity one process of the official CLI serves all agents over the Agent Client Protocol, each agent in its own session. They have no tools and an empty folder. What they are told is in [agents/supplicant.md](../agents/supplicant.md).
 
 ## The account
 
-`npm run login` signs the monument in separately from your everyday login. The CLI does it by itself; this program never reads a token. `npm run doctor` checks the account, the models and the quota, and spends nothing.
+**Sign in with Google** in the interface, or `npm run login`, signs the monument in separately from your everyday login. The CLI does it by itself; this program never reads a token. `npm run doctor` checks the account, the models and the quota, and spends nothing.
 
 Google [allows](https://antigravity.google/docs/faq/) running the unmodified CLI from other programs, but accounts have been suspended for reasons nobody explained. So use one you can live without.
 
@@ -34,6 +42,7 @@ Nothing personal is in this repository. It lives in your home folder:
 | Where | What |
 | --- | --- |
 | `~/.config/orans/config.json` | the account and the port |
+| `~/.config/orans/source.json` | who prays, with the key if there is one. Only you can read the file |
 | `~/.config/orans/intentions.json` | what you ask to pray for, by sphere |
 | `~/.local/share/orans/` | the login, the prayers, what was learned |
 
@@ -46,7 +55,9 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/monument.ts` | the agents, their queue and the clock |
 | `server/pacing.ts` | how many and how often |
 | `server/meter.ts` | what a prayer costs |
-| `server/providers/` | Antigravity CLI, and the simulation |
+| `server/house.ts` | who prays, and the change from one to another |
+| `server/providers/` | Antigravity CLI, OpenRouter and other servers with the OpenAI API, the simulation |
+| `browser/` | what replaces Node on the website |
 | `shared/` | the contract with the interface, and its browser client |
 | `web/sanctum.js`, `web/procession.js` | the temple and the figures in 3D |
 | `web/lection.js` | the list of prayers |

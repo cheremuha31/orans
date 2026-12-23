@@ -90,6 +90,16 @@ The quota is one cake: agents × speed = what it allows. `api.plan(change)`, or 
 
 `resting`, `starting`, `praying`; `exhausted` (the quota is spent, goes on by itself at `until`); `retrying` (a failure, next try at `until`); `blocked` (the owner has to do something, `message` says what). Any change of the settings tries again.
 
+## Source
+
+Who prays. `state.source` is `simulation`, `openrouter`, `local` or `antigravity`. A change sends a new `state` event.
+
+- `GET /api/source`: the current one, the ones that work here and what is connected. Keys are never sent back
+- `PUT /api/source` `{ "kind": "openrouter", "key": "..." }`: tries it, then changes. `local` also takes `url` and `perDay`. On `400` the old one stays
+- `DELETE /api/source` `{ "kind": "openrouter" }`: forgets the key
+- `POST /api/login` `{}`: starts the sign-in of Antigravity CLI and answers with the `url` to open. The same with `{ "code": "..." }` finishes it
+- `POST /api/quit` `{}`: stops the program
+
 ## Which AI
 
 It must be visible everywhere, so:

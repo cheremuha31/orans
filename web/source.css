@@ -1,0 +1,18 @@
+/* AI-Model: claude-opus-5-6 */
+#source { color: var(--gold) }
+#panel .source { padding-bottom: 18px; border-bottom: 1px solid var(--line) }
+#panel .now { color: var(--gold); margin-top: 8px }
+#panel .fine { font-size: 14px; margin-top: 8px }
+#panel .problem { color: var(--error) }
+#panel .problem:not(:empty) { margin-top: 12px }
+#panel a.link { display: inline-flex; align-items: center; min-height: 42px; text-decoration: none }
+#panel .go { display: flex; margin-top: 14px; padding: 0 18px; background: var(--gold); color: var(--bg); font-weight: 500 }
+#panel .go:enabled:hover { background: var(--text); color: var(--bg) }
+#panel .link + .link, #panel .go + .link { margin-left: 0 }
+#panel button.link { display: flex }
+#panel [inert] { opacity: .6 }
+#panel summary { cursor: pointer; padding: 12px 0 4px; color: var(--muted) }
+#panel :is(input[type=url], input[type=password], input[type=text]), #panel textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 2px; color: inherit; padding: 6px 9px; min-height: 38px; min-width: 0; width: 68% }
+#panel textarea { display: block; width: 100%; font: 17px/1.45 var(--serif); resize: vertical }
+@media(max-width:1120px) { nav #source span { display: inline; white-space: nowrap } nav #source { width: auto; padding-inline: 6px } }
+@media(max-width:600px) { nav #source span { display: none } }

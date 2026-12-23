@@ -7,10 +7,12 @@
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
-    "start": "node server/main.ts",
+    "start": "node server/main.ts --open",
     "simulate": "node server/main.ts --simulate",
     "login": "node scripts/login.ts",
     "doctor": "node scripts/doctor.ts",
+    "app": "node scripts/app.ts",
+    "site": "node scripts/site.ts",
     "marks": "node scripts/ai-marks.ts --write",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",

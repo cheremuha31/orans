@@ -51,6 +51,7 @@ interface Track {
   rate: number
   spent: number
   spentSinceReading: number
+  prayersSinceReading: number
 }
 
 /** Learns from real use how much of the quota one prayer takes. */
@@ -73,6 +74,7 @@ export class Meter {
     for (const track of this.#tracks.values()) {
       track.spent += spent
       track.spentSinceReading += spent
+      track.prayersSinceReading++
     }
     const { weights, seconds: durations } = this.#learned
     weights[model] = add(weights[model] ?? { mean: guess(model), count: guessCounts }, spent)
@@ -87,13 +89,15 @@ export class Meter {
       // an unused window has no fixed reset time, it moves with the clock
       if (!track || Math.abs(track.from.resetAt - window.resetAt) > 600_000) {
         const rate = this.#learned.rates[window.id] ?? firstRates[window.id] ?? Math.max(...Object.values(firstRates))
-        this.#tracks.set(window.id, { from: window, last: window, rate, spent: 0, spentSinceReading: 0 })
+        this.#tracks.set(window.id, { from: window, last: window, rate, spent: 0, spentSinceReading: 0, prayersSinceReading: 0 })
         continue
       }
+      track.last = window
+      track.prayersSinceReading = 0
+      if (window.perPrayer !== undefined) continue // nothing to learn
       const used = Math.max(0, track.from.remaining - window.remaining)
       const rate = (trust * track.rate + used) / (trust + track.spent)
       this.#learned.rates[window.id] = Math.min(track.rate * furthest, Math.max(track.rate / furthest, rate))
-      track.last = window
       track.spentSinceReading = 0
     }
     this.readAt = now
@@ -101,16 +105,16 @@ export class Meter {
 
   /** The last reading minus what was spent after it. */
   windows(): QuotaWindow[] {
-    return [...this.#tracks.values()].map(({ last, spentSinceReading, rate }) => ({
-      ...last,
-      remaining: Math.max(0, last.remaining - spentSinceReading * (this.#learned.rates[last.id] ?? rate)),
-    }))
+    return [...this.#tracks.values()].map(({ last, spentSinceReading, prayersSinceReading, rate }) => {
+      const spent = last.perPrayer === undefined ? spentSinceReading * (this.#learned.rates[last.id] ?? rate) : prayersSinceReading * last.perPrayer
+      return { ...last, remaining: Math.max(0, last.remaining - spent) }
+    })
   }
 
   measure(model: string): Measure {
     const perPrayer = this.#learned.weights[model]?.mean ?? guess(model)
     const cost: Record<string, number> = {}
-    for (const [id, track] of this.#tracks) cost[id] = perPrayer * (this.#learned.rates[id] ?? track.rate)
+    for (const [id, track] of this.#tracks) cost[id] = track.last.perPrayer ?? perPrayer * (this.#learned.rates[id] ?? track.rate)
     return { cost, secondsPerPrayer: this.#learned.seconds[model]?.mean ?? guessedSeconds }
   }
 }

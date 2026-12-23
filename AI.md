@@ -8,7 +8,7 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
-| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, finishing touches on the visuals | 42 |
+| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, finishing touches on the visuals | 56 |
 | GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The monument: everything visual. Reviewed the engine | 17 |
 
 ## Prays while it runs
@@ -33,20 +33,27 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 ### Claude Opus 5.6
 
 - `.githooks/commit-msg`
+- `.github/workflows/site.yml`
 - `.gitignore`
 - `README.md`
 - `agents/supplicant.md`
 - `ai/models.json`
 - `ai/unmarked.json`
+- `browser/client.ts`
+- `browser/data.ts`
+- `browser/shelf.ts`
 - `data/spheres.json`
 - `docs/HOW-IT-WORKS.md`
 - `docs/INTERFACE.md`
 - `docs/logo.svg`
 - `package.json`
 - `scripts/ai-marks.ts`
+- `scripts/app.ts`
 - `scripts/doctor.ts`
 - `scripts/login.ts`
+- `scripts/site.ts`
 - `server/config.ts`
+- `server/house.ts`
 - `server/http.ts`
 - `server/intentions.ts`
 - `server/main.ts`
@@ -57,7 +64,10 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `server/provenance.ts`
 - `server/providers/acp.ts`
 - `server/providers/antigravity.ts`
+- `server/providers/login.ts`
+- `server/providers/openai.ts`
 - `server/providers/provider.ts`
+- `server/providers/samples.ts`
 - `server/providers/simulation.ts`
 - `server/settings.ts`
 - `server/store.ts`
@@ -65,6 +75,7 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `shared/types.ts`
 - `test/acp.test.ts`
 - `test/fake-agy.ts`
+- `test/house.test.ts`
 - `test/http.test.ts`
 - `test/monument.test.ts`
 - `test/pacing.test.ts`
@@ -72,8 +83,11 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `test/text.test.ts`
 - `tsconfig.json`
 - `web/lection.js`
+- `web/manifest.webmanifest`
 - `web/procession.js`
 - `web/sanctum.js`
+- `web/source.css`
+- `web/source.js`
 
 ### GPT-6.3 Astra
 
