@@ -194,3 +194,44 @@ test("wrong settings are refused with a reason and change nothing", (t) => {
   }
   assert.deepEqual(monument.state().settings, before)
 })
+
+test("while an agent speaks it says who speaks and whether that is private, whatever the owner changes meanwhile", async (t) => {
+  const { monument, provider, intentions, mirror } = build(t, { ...fast, agents: 1, spheres: ["sleep"] })
+  let finish = () => {}
+  t.mock.method(provider, "pray", async ({ onText }: Parameters<typeof provider.pray>[0]) => {
+    onText("Let it be quiet\n\nBefore the exam")
+    await new Promise<void>((done) => (finish = done))
+    onText(", all night")
+    return { text: "", usage: { input: 1, cached: 0, output: 1, thoughts: 0 } }
+  })
+  const speaker = () => [mirror(), monument.state()].map(({ agents: [{ phase, by, personal }] }) => [phase, by?.effort, personal])
+  intentions.set("sleep", "eight hours before the exam")
+  monument.change({ praying: true })
+  await until(() => mirror().agents[0].phase === "praying", "words")
+  monument.change({ model: "simulation-high" })
+  intentions.set("sleep", "")
+  monument.intentionsChanged()
+  assert.equal(mirror().by.effort, "high")
+  assert.deepEqual(speaker(), [["praying", "low", true], ["praying", "low", true]])
+  monument.change({ praying: false })
+  finish()
+  await until(() => mirror().total === 1, "the amen")
+  await until(() => mirror().status.kind === "resting" && mirror().agents[0].phase === "waiting", "rest")
+  assert.deepEqual(speaker(), [["waiting", undefined, false], ["waiting", undefined, false]])
+  assert.equal(mirror().recent[0].by.effort, "low")
+  assert.equal(mirror().recent[0].personal, true)
+})
+
+test("max agents: nobody is silent for longer than allowed when prayers turn out more expensive", async (t) => {
+  const { monument, provider, mirror } = build(t, { agents: "max", longestSilence: 60 })
+  await monument.start()
+  const before = mirror().agents.length
+  const pray = provider.pray.bind(provider)
+  t.mock.method(provider, "pray", async (request: Parameters<typeof pray>[0]) => ({ ...(await pray(request)), usage: { input: 700, cached: 0, output: 170, thoughts: 0 } }))
+  monument.change({ praying: true })
+  await until(() => mirror().total === 1 && monument.state().plan.maxAgents < before, "an expensive prayer")
+  const { plan, agents } = monument.state()
+  assert.ok(plan.maxAgents > before / 1.15, `a small change: ${before} → ${plan.maxAgents}`)
+  assert.equal(agents.length, plan.maxAgents)
+  assert.ok((agents.length * plan.gapMs!) / 60_000 <= 60)
+})

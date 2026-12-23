@@ -13,6 +13,7 @@ import { readProvenance } from "../server/provenance.ts"
 import { Simulation } from "../server/providers/simulation.ts"
 import { defaultSettings } from "../server/settings.ts"
 import { Store } from "../server/store.ts"
+import { api } from "../shared/client.ts"
 import type { OransEvent, Plan, Prayer, Provenance, State } from "../shared/types.ts"
 
 async function build(t: TestContext) {
@@ -78,6 +79,14 @@ test("settings, plan, stream, prayers and provenance over HTTP", async (t) => {
   const { made, prayed } = (await (await fetch(`${base}/api/provenance`)).json()) as Provenance
   assert.ok(made.some(({ model }) => model === "claude-opus-5-6"))
   assert.equal(prayed[0].simulation, true)
+})
+
+test("the client leaves out what is undefined", async (t) => {
+  const { base } = await build(t)
+  const real = globalThis.fetch
+  t.mock.method(globalThis, "fetch", (path: string, options?: RequestInit) => real(base + path, options))
+  assert.deepEqual(await api.prayers({ before: undefined, sphere: undefined, limit: 5 }), [])
+  assert.deepEqual(await api.prayers(), [])
 })
 
 test("private intentions are kept apart from the state", async (t) => {

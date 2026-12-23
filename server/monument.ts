@@ -19,6 +19,8 @@ const firstRetryMs = 15_000
 const ofItselfShare = 0.25
 const longestRetryMs = 30 * minute
 
+const silent = { phase: "waiting", thought: "", plea: null, words: "", by: null, personal: false } as const
+
 export type SphereText = Pick<Sphere, "id" | "name" | "about">
 
 export interface MonumentParts {
@@ -277,12 +279,13 @@ export class Monument {
     const run = this.#run
     const started = Date.now()
     this.#running.add(id)
-    this.#update(id, { phase: "thinking", sphere, thought: "", plea: null, words: "", nextPrayerAt: null })
+    this.#update(id, { phase: "thinking", sphere, thought: "", plea: null, words: "", by, personal: intention !== null, nextPrayerAt: null })
     let failure: unknown = null
     try {
       const { usage } = await this.#provider.pray({
         agent: id,
         model,
+        intention,
         prompt: prayerPrompt({ sphere: this.#spheres().find((one) => one.id === sphere)!, voice, language, intention, ofItself: Math.random() < ofItselfShare }),
         onThought: (thought) => {
           agent.thought = thought
@@ -312,12 +315,12 @@ export class Monument {
       }
     } catch (error) {
       failure = error
-      Object.assign(agent, { phase: "waiting", thought: "", plea: null, words: "" })
+      Object.assign(agent, { ...silent })
     }
 
     this.#running.delete(id)
     this.#queue.push(id)
-    this.#update(id, { phase: "waiting", thought: "", plea: null, words: "", sphere: this.#sphereOf(agent), nextPrayerAt: this.#timeOf(this.#queue.length) })
+    this.#update(id, { ...silent, sphere: this.#sphereOf(agent), nextPrayerAt: this.#timeOf(this.#queue.length) })
     if (failure) await this.#failed(failure, run)
     this.#replan(false)
     if (this.#status.kind === "resting" && !this.#running.size) void this.#provider.close()
@@ -354,13 +357,11 @@ export class Monument {
     const make = (settings: Settings) =>
       makePlan(settings, this.#meter.windows(), this.#meter.measure(settings.model), this.#provider.capacity(), Date.now())
     const plan = make(this.#settings)
-    // the possible number changes a little with every prayer: agents do not come and go because of that
-    // (at a manual speed too many agents would spend too much, so there they do go).
-    // `settle`: the owner changed something, so the number must be exact
+    // The possible number changes a little with every prayer. Agents leave at once when it falls, or the others would
+    // be silent for too long, but new ones come only when there is room for many: no coming and going all the time.
+    // `settle`: the owner changed something, so the number must be exact.
     const now = this.#agents.size
-    const { pace, agents } = this.#settings
-    const stays = !settle && now > plan.agents * 0.85 && now < plan.agents * (pace === "even" ? 1.15 : 1)
-    if (agents === "max" && stays && now <= this.#provider.capacity().agents) return make({ ...this.#settings, agents: now })
+    if (this.#settings.agents === "max" && !settle && now < plan.agents && now > plan.agents * 0.85) return make({ ...this.#settings, agents: now })
     return plan
   }
 
@@ -418,10 +419,7 @@ export class Monument {
         sphere: "",
         // neighbours of one sphere get different voices
         voice: voices[(id - 1 + Math.floor((id - 1) / this.#settings.spheres.length)) % voices.length],
-        phase: "waiting",
-        thought: "",
-        plea: null,
-        words: "",
+        ...silent,
         nextPrayerAt: null,
         prayers: 0,
         lastPrayer: null,

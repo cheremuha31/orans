@@ -5,6 +5,8 @@ export interface PrayerRequest {
   agent: number
   model: string
   prompt: string
+  /** The private text in the prompt, if any. What knows it must not be used for prayers without it. */
+  intention: string | null
   onThought: (text: string) => void
   onText: (text: string) => void
 }

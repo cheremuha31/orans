@@ -34,6 +34,8 @@ await api.settings({ praying: true, agents: "max" })
 | `plea` | three to seven words, arrives first and whole. Short enough to carve. Can be `null` |
 | `words` | the prayer so far, grows piece by piece |
 | `thought` | a summary of the model's reasoning, in English. Only at higher efforts, often empty |
+| `by` | who says this prayer, `null` in silence. Sign the words with it: `state.by` changes at once with the setting, a prayer in progress does not |
+| `personal` | the words being said now may reveal a private text, see [Private](#private) |
 | `nextPrayerAt` | when it will speak, epoch ms. `null` while it prays or everybody rests |
 | `lastPrayer` | the last finished prayer, `null` at first |
 
@@ -92,7 +94,7 @@ The quota is one cake: agents × speed = what it allows. `api.plan(change)`, or 
 
 It must be visible everywhere, so:
 
-- every `Prayer` has `by`: `name`, `model`, `effort`, `harness`. `state.by` is who prays now
+- every `Prayer` has `by`: `name`, `model`, `effort`, `harness`. `agent.by` is who speaks now, `state.by` who will say the next prayers
 - `GET /api/provenance` tells who made the project (`made`, with files) and who prayed (`prayed`, with counts)
 - `by.kind: "simulation"` must look different from a real prayer
 - every new file needs `AI-Model: <id>` in its first six lines, for example `// AI-Model: gpt-6.3-astra`, or an entry in `ai/unmarked.json` if it has no comments. Several models: `a, b`. New models go to `ai/models.json`. Assets not made by AI: `"none: <author, license>"`
@@ -101,7 +103,7 @@ It must be visible everywhere, so:
 
 ## Private
 
-A prayer with `personal: true` was asked with a private text of the owner and may reveal it. Keep it out of anything that is public by design. The texts themselves come only from `GET /api/intentions` and are changed with `PUT /api/intentions` `{ "sphere": "sleep", "text": "..." }` (empty removes). `state` only has `spheres[].hasIntention`. The account address is never sent.
+A prayer with `personal: true` was asked with a private text of the owner and may reveal it. An agent has the same `personal` from the first moment of such a prayer, before any words, and keeps it until the amen. Do not use `hasIntention` for this: it is about the next prayer. Keep it out of anything that is public by design. The texts themselves come only from `GET /api/intentions` and are changed with `PUT /api/intentions` `{ "sphere": "sleep", "text": "..." }` (empty removes). `state` only has `spheres[].hasIntention`. The account address is never sent.
 
 ## The rest
 

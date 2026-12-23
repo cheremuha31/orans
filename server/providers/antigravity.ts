@@ -27,6 +27,8 @@ interface Session {
   process: Process
   model: string
   prayers: number
+  /** The private intention this conversation remembers. */
+  intention: string | null
 }
 
 interface Process {
@@ -135,7 +137,7 @@ export class Antigravity implements Provider {
   async pray(request: PrayerRequest): Promise<PrayerAnswer> {
     let session: Session | undefined
     try {
-      session = await this.#session(request.agent, request.model)
+      session = await this.#session(request)
       const { process, id } = session
       process.running++
       let text = ""
@@ -248,9 +250,11 @@ export class Antigravity implements Provider {
     )
   }
 
-  async #session(agent: number, model: string): Promise<Session> {
+  async #session({ agent, model, intention }: PrayerRequest): Promise<Session> {
     let session = this.#sessions.get(agent)
-    if (session && (session.prayers >= prayersPerSession || session.process.retired)) {
+    // a removed or another intention must not come back in a prayer that is not marked as private
+    const knows = session?.intention ?? null
+    if (session && (session.prayers >= prayersPerSession || session.process.retired || (knows !== null && knows !== intention))) {
       this.#drop(agent, false)
       session = undefined
     }
@@ -264,9 +268,10 @@ export class Antigravity implements Provider {
       }
       const { sessionId, models } = await this.#newSession(process)
       this.#checkAccount(models.availableModels.map(({ modelId, name }) => ({ id: modelId, name })))
-      session = { id: sessionId, process, model: models.currentModelId, prayers: 0 }
+      session = { id: sessionId, process, model: models.currentModelId, prayers: 0, intention }
       this.#sessions.set(agent, session)
     }
+    session.intention = intention
     if (session.model !== model) {
       await session.process.connection.call("session/set_model", { sessionId: session.id, modelId: model }, 30_000)
       session.model = model

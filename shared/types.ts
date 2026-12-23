@@ -70,6 +70,10 @@ export interface Agent {
   thought: string
   plea: string | null
   words: string
+  /** Who says the prayer now, null in silence. The settings may already name another model for the next ones. */
+  by: Author | null
+  /** The prayer being said now was asked with a private intention, see Prayer.personal. */
+  personal: boolean
   /** Null while it prays and while the monument rests. */
   nextPrayerAt: number | null
   /** In this run of the server. */
@@ -152,7 +156,7 @@ export interface State {
   settings: Settings
   plan: Plan
   quota: Quota
-  /** Who prays now. */
+  /** Who says the prayers that begin now. Those being said have their own Agent.by. */
   by: Author
   models: ModelOption[]
   spheres: Sphere[]

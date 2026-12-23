@@ -47,6 +47,8 @@ export function apply(state: State, event: OransEvent): State {
         thought: "",
         plea: null,
         words: "",
+        by: null,
+        personal: false,
         prayers: agent.prayers + 1,
         lastPrayer: prayer,
       }))
@@ -77,7 +79,7 @@ export const api = {
   /** What the plan would be with this change. Changes nothing. */
   plan: (change: Partial<Settings>) => send<Plan>("POST", "/api/plan", change),
   prayers: (query: { before?: number; sphere?: string; limit?: number } = {}) =>
-    send<Prayer[]>("GET", `/api/prayers?${new URLSearchParams(Object.entries(query).map(([key, value]) => [key, String(value)]))}`),
+    send<Prayer[]>("GET", `/api/prayers?${new URLSearchParams(Object.entries(query).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]])))}`),
   provenance: () => send<Provenance>("GET", "/api/provenance"),
   /** Private texts of the owner, by sphere id. */
   intentions: () => send<Record<string, string>>("GET", "/api/intentions"),

@@ -17,10 +17,10 @@ function build(t: TestContext, behaviour: object = {}, config: object = {}) {
   const agy = join(import.meta.dirname, "fake-agy.ts")
   const provider = new Antigravity({ account: "monk@example.com", agy, neverOffered: ["neon"], port: 0, ...config })
   t.after(() => provider.close())
-  const pray = (agent: number, model = "gemini-helium-low") => {
+  const pray = (agent: number, model = "gemini-helium-low", intention: string | null = null) => {
     const heard = { text: "", thought: "" }
     return provider
-      .pray({ agent, model, prompt: "x", onText: (text) => (heard.text += text), onThought: (text) => (heard.thought += text) })
+      .pray({ agent, model, intention, prompt: "x", onText: (text) => (heard.text += text), onThought: (text) => (heard.thought += text) })
       .then((answer) => ({ ...answer, heard }))
   }
   return { provider, pray }
@@ -55,6 +55,18 @@ test("a long conversation is replaced by a new one", async (t) => {
   const texts = new Set<string>()
   for (let k = 0; k < 8; k++) texts.add((await pray(1)).text)
   assert.equal(texts.size, 2)
+})
+
+test("a conversation that knows a private intention is not used for anything else", async (t) => {
+  const { pray } = build(t)
+  const say = async (intention: string | null) => (await pray(1, undefined, intention)).text
+  const open = await say(null)
+  const secret = await say("exam")
+  assert.equal(secret, open, "nothing private in it before")
+  assert.equal(await say("exam"), secret)
+  const other = await say("health")
+  assert.notEqual(other, secret)
+  assert.notEqual(await say(null), other)
 })
 
 test("another account is refused before anything is asked", async (t) => {
