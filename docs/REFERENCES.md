@@ -1,7 +1,7 @@
 <!-- AI-Model: claude-opus-5-6 -->
 # References
 
-Every part of Orans is made after something real. The same list is in the interface under **References**, its source is [web/references.js](../web/references.js).
+This list is also in the interface under **References**, its source is [web/references.js](../web/references.js).
 
 ## The parts
 
