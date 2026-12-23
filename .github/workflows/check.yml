@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # not macos-latest: on 23 Dec 2026 it never got a machine, twice
-        os: [ubuntu-latest, macos-26, windows-latest]
+        # not macos-latest: on 23 Dec 2026 the ARM machines often did not come at all
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
