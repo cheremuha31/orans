@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { request } from "node:http"
@@ -79,6 +79,18 @@ test("settings, plan, stream, prayers and provenance over HTTP", async (t) => {
   const { made, prayed } = (await (await fetch(`${base}/api/provenance`)).json()) as Provenance
   assert.ok(made.some(({ model }) => model === "claude-opus-5-6"))
   assert.equal(prayed[0].simulation, true)
+})
+
+test("the browser gets an executable copy of the shared event reducer without a build", async (t) => {
+  const { base } = await build(t)
+  const file = await fetch(`${base}/client.js`)
+  assert.match(file.headers.get("content-type") ?? "", /javascript/)
+  const source = Buffer.from(await file.text()).toString("base64")
+  const client: typeof import("../shared/client.ts") = await import(`data:text/javascript;base64,${source}`)
+  const state = (await (await fetch(`${base}/api/state`)).json()) as State
+  assert.equal(client.apply(state, { type: "words", agent: 1, text: "Let" }).agents[0].words, "Let")
+  assert.equal(typeof client.connect, "function")
+  assert.equal(typeof client.api.plan, "function")
 })
 
 test("the client leaves out what is undefined", async (t) => {

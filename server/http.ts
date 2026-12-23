@@ -1,5 +1,6 @@
-// AI-Model: claude-opus-5-6
-import { createReadStream, existsSync, statSync } from "node:fs"
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs"
+import { stripTypeScriptTypes } from "node:module"
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 import { extname, join, normalize, sep } from "node:path"
 import type { OransEvent, Provenance } from "../shared/types.ts"
@@ -75,6 +76,12 @@ async function answer(parts: Parts, request: IncomingMessage, response: ServerRe
   const url = new URL(request.url ?? "/", "http://localhost")
   const route = `${request.method} ${url.pathname}`
   switch (route) {
+    // One browser entry point, no build step or second copy of the event reducer.
+    case "GET /client.js": {
+      const client = readFileSync(new URL("../shared/client.ts", import.meta.url), "utf8")
+      response.writeHead(200, { "content-type": types[".js"] })
+      return void response.end(stripTypeScriptTypes(client))
+    }
     case "GET /api/state":
       return json(response, monument.state())
     case "GET /api/events":

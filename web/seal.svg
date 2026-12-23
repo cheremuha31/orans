@@ -1,0 +1,7 @@
+<!-- AI-Model: gpt-6.3-astra -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52" stroke="#f4c379" stroke-width="1.5" fill="none">
+  <path d="M24 1v14m0 22v14M5 7l10 11m18 16 10 11M43 7 33 18M15 34 5 45M15 4l4 10m10 24 4 10M33 4l-4 10M19 38l-4 10"/>
+  <circle cx="24" cy="26" r="16"/>
+  <path d="M1 26Q24 4 47 26 24 48 1 26Z" fill="#100d10"/>
+  <circle cx="24" cy="26" r="8.5"/><path d="m24 19 3 7-3 7-3-7Z" fill="#f4c379"/>
+</svg>

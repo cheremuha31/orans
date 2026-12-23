@@ -43,6 +43,24 @@
         "test/text.test.ts",
         "tsconfig.json"
       ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "name": "GPT-6.3 Astra",
+      "maker": "OpenAI",
+      "part": "The monument: everything visual",
+      "files": [
+        "server/http.ts",
+        "test/http.test.ts",
+        "test/vigil.test.ts",
+        "web/app.js",
+        "web/engraving.js",
+        "web/index.html",
+        "web/seal.svg",
+        "web/settings.js",
+        "web/style.css",
+        "web/vigil.js"
+      ]
     }
   ],
   "notAi": {
