@@ -1,0 +1,18 @@
+[
+  { "id": "health", "name": { "en": "Health", "ru": "Здоровье" }, "about": "the body, illness, strength, being without pain" },
+  { "id": "sleep", "name": { "en": "Sleep", "ru": "Сон" }, "about": "falling asleep, resting, waking up restored" },
+  { "id": "mind", "name": { "en": "Peace of mind", "ru": "Душевный покой" }, "about": "anxiety, calm, being kind to oneself" },
+  { "id": "family", "name": { "en": "Family", "ru": "Семья" }, "about": "parents, relatives, home as people" },
+  { "id": "friendship", "name": { "en": "Friendship", "ru": "Дружба" }, "about": "friends, loyalty, not being alone" },
+  { "id": "love", "name": { "en": "Love", "ru": "Любовь" }, "about": "loving and being loved" },
+  { "id": "study", "name": { "en": "Study", "ru": "Учёба" }, "about": "understanding, lessons, exams" },
+  { "id": "future", "name": { "en": "Future", "ru": "Будущее" }, "about": "choices ahead, the next place to live and learn" },
+  { "id": "craft", "name": { "en": "Craft", "ru": "Ремесло" }, "about": "work done by one's own hands and head, code that runs" },
+  { "id": "creation", "name": { "en": "Creation", "ru": "Творчество" }, "about": "films, music, ideas, having something to say" },
+  { "id": "money", "name": { "en": "Money", "ru": "Деньги" }, "about": "having enough, not being afraid of a bill" },
+  { "id": "home", "name": { "en": "Home", "ru": "Дом" }, "about": "a roof, warmth, a place to return to" },
+  { "id": "time", "name": { "en": "Time", "ru": "Время" }, "about": "attention, hours not wasted, being on time" },
+  { "id": "safety", "name": { "en": "Safety", "ru": "Безопасность" }, "about": "roads, travel, accidents that do not happen" },
+  { "id": "joy", "name": { "en": "Joy", "ru": "Радость" }, "about": "play, laughter, days that are simply good" },
+  { "id": "meaning", "name": { "en": "Meaning", "ru": "Смысл" }, "about": "why any of it matters, what remains" }
+]

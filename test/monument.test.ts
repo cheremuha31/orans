@@ -1,0 +1,196 @@
+// AI-Model: claude-opus-5-6
+import assert from "node:assert/strict"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { test, type TestContext } from "node:test"
+import { Intentions } from "../server/intentions.ts"
+import { Monument } from "../server/monument.ts"
+import { PrayerError } from "../server/providers/provider.ts"
+import { Simulation } from "../server/providers/simulation.ts"
+import { defaultSettings, SettingsError } from "../server/settings.ts"
+import { Store } from "../server/store.ts"
+import { apply } from "../shared/client.ts"
+import type { OransEvent, Settings, State } from "../shared/types.ts"
+
+const spheres = ["health", "sleep", "love", "home", "time"].map((id) => ({ id, name: { en: id, ru: id }, about: id }))
+
+function build(t: TestContext, change: Partial<Settings> = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "orans-"))
+  const provider = new Simulation(0)
+  const store = new Store(":memory:")
+  const intentions = new Intentions(join(dir, "intentions.json"))
+  const defaults = { ...defaultSettings("simulation-low", spheres.map(({ id }) => id)), ...change }
+  const make = () => new Monument({ provider, store, intentions, spheres, defaults })
+  const monument = make()
+  const events: OransEvent[] = []
+  let mirror: State = monument.state()
+  monument.subscribe((event) => {
+    events.push(event)
+    mirror = apply(mirror, structuredClone(event))
+  })
+  t.mock.method(console, "error", () => {})
+  t.after(async () => {
+    await monument.stop()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  return { monument, make, provider, store, intentions, events, mirror: () => mirror }
+}
+
+async function until(done: () => boolean, what: string): Promise<void> {
+  const end = Date.now() + 5000
+  while (!done()) {
+    if (Date.now() > end) throw new Error(`waited too long: ${what}`)
+    await new Promise((next) => setTimeout(next, 5))
+  }
+}
+
+const fast = { pace: "manual", speed: 120, agents: 100 } as const // one prayer in 0.3 s
+
+test("agents pray in turn, and the browser sees the same state as the server", async (t) => {
+  const { monument, events, mirror, store } = build(t, fast)
+  await monument.start()
+  assert.equal(monument.state().status.kind, "resting")
+  assert.equal(events.some(({ type }) => type === "prayer"), false)
+
+  monument.change({ praying: true })
+  await until(() => mirror().total >= 4, "4 prayers")
+  monument.change({ praying: false })
+  await until(() => mirror().agents.every(({ phase }) => phase === "waiting"), "the last amen")
+
+  const { recent, agents } = mirror()
+  assert.deepEqual(recent.map(({ agent }) => agent).slice(-4), [4, 3, 2, 1])
+  const [prayer] = recent
+  assert.equal(prayer.by.kind, "simulation")
+  assert.ok(prayer.plea && prayer.text && !prayer.text.includes(prayer.plea))
+  assert.ok(agents.every(({ nextPrayerAt, words }) => nextPrayerAt === null && words === ""))
+  assert.equal(store.prayers({}).length, recent.length)
+
+  const real = monument.state()
+  assert.deepEqual({ ...mirror(), plan: null, quota: null }, { ...real, plan: null, quota: null })
+  assert.equal(mirror().spheres.reduce((sum, sphere) => sum + sphere.prayers, 0), recent.length)
+})
+
+test("words arrive in pieces and make up the prayer", async (t) => {
+  const { monument, events } = build(t, fast)
+  monument.change({ praying: true })
+  await until(() => events.some(({ type }) => type === "prayer"), "a prayer")
+  const done = events.find((event) => event.type === "prayer")!
+  const words = events.filter((event) => event.type === "words" && event.agent === done.prayer.agent).map((event) => (event as { text: string }).text)
+  assert.ok(words.length > 2)
+  assert.equal(words.join("").trimEnd(), done.prayer.text)
+})
+
+test("few agents take turns, so that no sphere is forgotten", async (t) => {
+  const { monument, mirror } = build(t, { ...fast, agents: 2 })
+  // two agents at the highest speed are too slow for a test: call them by hand through the speed of the simulation
+  monument.change({ praying: true, pace: "even", reserve: 0 })
+  await until(() => mirror().total >= 1, "a prayer")
+  const { agents } = mirror()
+  assert.equal(agents.length, 2)
+  const next = new Set<string>()
+  for (let k = 0; k < 5; k++) for (let id = 1; id <= 2; id++) next.add(spheres[(id - 1 + k * 2) % 5].id)
+  assert.equal(next.size, 5)
+  const said = agents.find(({ prayers }) => prayers === 1)!
+  assert.equal(said.sphere, spheres[(said.id - 1 + 2) % 5].id)
+})
+
+test("the number of agents follows the setting", async (t) => {
+  const { monument, mirror } = build(t, { agents: 12 })
+  await monument.start()
+  assert.equal(mirror().agents.length, 12)
+  monument.change({ agents: 3 })
+  assert.deepEqual(mirror().agents.map(({ id }) => id), [1, 2, 3])
+  monument.change({ agents: "max", longestSilence: 1440 })
+  assert.equal(mirror().agents.length, 500)
+  monument.change({ agents: "max", longestSilence: 30 })
+  assert.equal(mirror().agents.length, mirror().plan.maxAgents)
+  assert.ok(mirror().agents.length > 10 && mirror().agents.length < 500)
+  assert.equal(mirror().plan.runsOutAt, null)
+  // also a small change by the owner counts
+  const before = mirror().agents.length
+  monument.change({ longestSilence: 31 })
+  assert.ok(mirror().agents.length > before)
+  assert.equal(mirror().agents.length, mirror().plan.maxAgents)
+})
+
+test("the preview does not change anything", async (t) => {
+  const { monument } = build(t, { agents: 12 })
+  await monument.start()
+  const plan = monument.preview({ pace: "manual", speed: 100, agents: 400 })
+  assert.equal(plan.agents, 400)
+  assert.ok(plan.runsOutAt)
+  assert.equal(monument.state().agents.length, 12)
+  assert.equal(monument.state().settings.pace, "even")
+})
+
+test("a refusal stops everybody and any change tries again", async (t) => {
+  const { monument, provider, mirror } = build(t, fast)
+  provider.failure = new PrayerError("blocked", "signed out")
+  monument.change({ praying: true })
+  await until(() => mirror().status.kind === "blocked", "blocked")
+  assert.equal(mirror().status.message, "signed out")
+  assert.ok(mirror().agents.every(({ nextPrayerAt }) => nextPrayerAt === null))
+  provider.failure = null
+  monument.change({ praying: true })
+  await until(() => mirror().total > 0, "a prayer")
+})
+
+test("temporary failures stop for a while only when they repeat", async (t) => {
+  const { monument, provider, mirror, events } = build(t, fast)
+  provider.failure = new PrayerError("temporary", "no network")
+  monument.change({ praying: true })
+  await until(() => mirror().status.kind === "retrying", "retrying")
+  assert.ok(mirror().status.until! > Date.now())
+  assert.equal(events.filter((event) => event.type === "agent" && event.change.phase === "thinking").length, 3)
+})
+
+test("a spent quota pauses until its reset, and more allowance starts again", async (t) => {
+  const { monument, provider, mirror } = build(t, { ...fast, reserve: 72 })
+  t.mock.method(provider, "quota", async () => [{ id: "gemini-weekly", name: "Weekly Limit", remaining: 71, resetAt: Date.now() + 3_600_000 }])
+  monument.change({ praying: true })
+  await until(() => mirror().status.kind === "exhausted", "exhausted")
+  assert.match(mirror().status.message, /Weekly Limit/)
+  assert.equal(mirror().total, 0)
+  monument.change({ reserve: 10 })
+  await until(() => mirror().total > 0, "a prayer")
+})
+
+test("settings and praying survive a restart", async (t) => {
+  const { monument, make } = build(t, fast)
+  monument.change({ praying: true, language: "en", spheres: ["time", "health"] })
+  await monument.stop()
+  const again = make()
+  assert.equal(again.state().settings.praying, true)
+  assert.deepEqual(again.state().settings.spheres, ["health", "time"])
+  await again.start()
+  assert.equal(again.state().status.kind, "praying")
+  await again.stop()
+})
+
+test("a private intention reaches the prompt and marks the prayer", async (t) => {
+  const { monument, provider, intentions, mirror } = build(t, { ...fast, spheres: ["sleep"] })
+  const prompts: string[] = []
+  const pray = provider.pray.bind(provider)
+  t.mock.method(provider, "pray", (request: Parameters<typeof pray>[0]) => {
+    prompts.push(request.prompt)
+    return pray(request)
+  })
+  intentions.set("sleep", "eight hours before the exam")
+  monument.intentionsChanged()
+  assert.equal(mirror().spheres.find(({ id }) => id === "sleep")!.hasIntention, true)
+  monument.change({ praying: true })
+  await until(() => mirror().total > 0, "a prayer")
+  assert.match(prompts[0], /eight hours before the exam/)
+  assert.equal(mirror().recent[0].personal, true)
+  assert.equal(JSON.stringify(mirror()).includes("eight hours"), false)
+})
+
+test("wrong settings are refused with a reason and change nothing", (t) => {
+  const { monument } = build(t)
+  const before = monument.state().settings
+  for (const change of [{ speed: 0 }, { speed: "4" }, { agents: 501 }, { agents: 1.5 }, { pace: "slow" }, { spheres: [] }, { spheres: ["x"] }, { nothing: 1 }, { reserve: NaN }, []]) {
+    assert.throws(() => monument.change(change), SettingsError, JSON.stringify(change))
+  }
+  assert.deepEqual(monument.state().settings, before)
+})

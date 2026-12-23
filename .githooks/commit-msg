@@ -1,0 +1,4 @@
+#!/bin/sh
+# AI-Model: claude-opus-5-6
+# Every commit says which AI made it: an "AI-Model: <id>" trailer, or "AI-Model: none".
+exec node "$(git rev-parse --show-toplevel)/scripts/ai-marks.ts" --commit "$1"

@@ -1,0 +1,22 @@
+{
+  "claude-opus-5-6": {
+    "name": "Claude Opus 5.6",
+    "maker": "Anthropic",
+    "part": "The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt"
+  },
+  "gpt-6.3-astra": {
+    "name": "GPT-6.3 Astra",
+    "maker": "OpenAI",
+    "part": "The monument: everything visual"
+  },
+  "gemini-helium": {
+    "name": "Gemini Helium",
+    "maker": "Google",
+    "part": "Prays at run time, through Antigravity CLI"
+  },
+  "gemini-4-hydrogen": {
+    "name": "Gemini Hydrogen",
+    "maker": "Google",
+    "part": "Prays at run time, through Antigravity CLI"
+  }
+}
