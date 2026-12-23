@@ -2,13 +2,13 @@
   "claude-opus-5-6": {
     "name": "Claude Opus 5.6",
     "maker": "Anthropic",
-    "part": "The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, finishing touches on the visuals",
+    "part": "The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene",
     "coAuthor": "noreply@anthropic.com"
   },
   "gpt-6.3-astra": {
     "name": "GPT-6.3 Astra",
     "maker": "OpenAI",
-    "part": "The monument: everything visual. Reviewed the engine",
+    "part": "The interface: panels, settings, icons, the list of prayers. Reviewed the engine",
     "coAuthor": "noreply@openai.com"
   },
   "gemini-helium": {

@@ -65,9 +65,9 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/providers/` | Antigravity CLI, Claude Code, Codex, OpenRouter and other servers with the OpenAI API, the simulation |
 | `browser/` | what replaces Node on the website |
 | `shared/` | the contract with the interface, and its browser client |
-| `web/sanctum.js`, `web/procession.js` | the temple and the figures in 3D |
+| `web/cloister.js` | the cloister and the statues in 3D |
+| `web/assets/` | the scans, the photograph and the font, [with their sources](../web/assets/README.md) |
 | `web/lection.js` | the list of prayers |
-| `web/vigil.js` | the 2D scene for browsers without WebGL 2 |
 | `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild |
 
 `npm install`, then `npm run check` runs the types, the tests, the AI marks and a search for private data. To commit, turn on the hook that signs commits with their models: `git config core.hooksPath .githooks`.

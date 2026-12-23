@@ -13,11 +13,13 @@
 
 [Quick start](#quick-start) · [Who prays](#who-prays) · [Settings](#settings) · [How it works](docs/HOW-IT-WORKS.md) · [API](docs/INTERFACE.md)
 
-<p><img src="docs/vigil.webp" alt="A 3D temple where hooded agents kneel before a large eye in a sun. The prayers appear on the right as they are written" width="100%"></p>
+<p><img src="docs/vigil.webp" alt="Stone mourners stand in a gothic cloister at night. Those who pray glow from inside. The prayers appear on the right as they are written" width="100%"></p>
 
 </div>
 
 Orans runs on your computer and opens in the browser. Each agent prays for one of 17 spheres of your life, such as health, sleep, friendship or money. The first is you as the one who calls AI agents. A language model writes every prayer at that moment, and you can read it as it appears.
+
+The figures are 3D scans of alabaster mourners from the tombs of the dukes of Burgundy, carved between 1404 and 1445. The hall is a photograph of a real cloister. [Sources](web/assets/README.md)
 
 The name comes from the *orans*, a figure in early Christian art that prays with raised hands.
 

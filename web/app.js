@@ -1,8 +1,8 @@
 // AI-Model: gpt-6.3-astra
 import { api, connect } from "./client.js"
-import { vigil } from "./sanctum.js"
+import { vigil } from "./cloister.js"
 import { lection } from "./lection.js"
-import { seals } from "./engraving.js"
+import { seals } from "./seals.js"
 import { settings, number, date } from "./settings.js"
 import { finishSignIn, intentionField, sourcePanel } from "./source.js"
 
