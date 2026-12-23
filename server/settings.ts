@@ -9,7 +9,7 @@ export const limits = {
 } as const
 
 export function defaultSettings(model: string, spheres: string[]): Settings {
-  return { praying: false, pace: "even", speed: 4, agents: 48, longestSilence: 60, reserve: 1, model, language: "ru", spheres }
+  return { praying: false, pace: "even", speed: 4, agents: 48, longestSilence: 60, reserve: 1, model, language: "en", spheres }
 }
 
 export class SettingsError extends Error {}

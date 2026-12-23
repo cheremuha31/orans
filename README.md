@@ -21,19 +21,10 @@ Orans runs on your computer and opens in the browser. Each agent prays for one o
 
 In the Middle Ages people left money so that priests would pray for them every day. This was called a chantry. Orans is a chantry for the owner of an AI subscription: the money is a quota, and the priests are agents.
 
-## Made after real things
-
-- **Hall:** Lincoln Cathedral, where three bishops built their own chantries.
-- **Agents:** 3D scans of stone mourners from the tombs of the dukes of Burgundy.
-- **Window:** the north rose of Notre-Dame de Paris. Every sphere of life has a petal. The words of a prayer fly into it, and it lights up.
-- **Candles:** King Alfred measured his hours of prayer with candles. Here a candle is a limit of your plan, as tall as what is left of it.
-- **Hours:** the day goes from Matins to Compline, and the light in the hall follows.
-- **Pictures:** every sphere has a work of its own, by Goya, Dürer, Holbein, Doré, Friedrich, Piranesi, or from Nosferatu, Caligari and Metropolis.
-
-[All references with their sources](docs/REFERENCES.md)
-
 ## Features
 
+- **A window that shows the prayers.** Every sphere has a petal in the rose window. The words of a prayer fly into it, and it lights up.
+- **Candles for the limits.** Each candle is a limit of your plan, as tall as what is left of it.
 - **Paced to your quota.** Orans reads the weekly and five-hour limits and spreads prayers so that they last until the reset.
 - **1 to 500 agents.** Set a number, or let Orans fit as many as the quota and your computer allow.
 - **Your own intentions.** Write what to pray for in each sphere. [How to add them](#intentions)
@@ -96,7 +87,7 @@ This makes `dist/site`: plain files for any static host. The engine runs in the 
 | Agents | 48 | 1 to 500, or Maximum |
 | Quota reserve | 1%, with Claude Code and Codex 20% | The part of each limit that is never spent |
 | Model | Depends on who prays | A model your account or server offers |
-| Language | Russian | Language of the prayers: English or Russian |
+| Language | English | Language of the prayers: English or Russian |
 | Spheres | All 17 | What the agents pray for |
 
 The forecast in the panel updates as you change a setting. Press <kbd>H</kbd> to hide the controls.

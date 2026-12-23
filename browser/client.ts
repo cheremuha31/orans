@@ -13,7 +13,6 @@ export { apply }
 async function build(): Promise<House> {
   const archives = await Archive.open(["prayers", "simulation"])
   let wishes = readJson<Record<string, string>>("intentions") ?? {}
-  const language = navigator.language.startsWith("ru") ? "ru" : "en"
   const house = new House({
     spheres,
     options: ["simulation", "openrouter"],
@@ -24,7 +23,7 @@ async function build(): Promise<House> {
       kind === "openrouter" ? new OpenAi({ kind, system: supplicant, key: openrouterKey, said: store.since }) : new Simulation(),
     provenance: (store) => ({ ...made, prayed: store.byModel() }),
     // whoever opens the website sees at once what it is
-    firstSettings: (kind: SourceKind) => ({ language, ...(kind === "simulation" ? { praying: true, pace: "manual", speed: 20 } : {}) }),
+    firstSettings: (kind: SourceKind) => (kind === "simulation" ? { praying: true, pace: "manual", speed: 20 } : {}),
     intentions: {
       all: () => ({ ...wishes }),
       get: (sphere) => wishes[sphere] || null,
