@@ -196,7 +196,7 @@ const hours = [
   [6, "Prime"],
   [9, "Terce"],
   [12, "Sext"],
-  [15, "None"],
+  [15, "Nones"],
   [18, "Vespers"],
   [21, "Compline"],
 ]

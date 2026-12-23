@@ -77,7 +77,7 @@ test("the day has eight hours of prayer", async () => {
   // @ts-expect-error browser code without types
   const { canonicalHour, daylight } = (await import("../web/references.js")) as Record<"canonicalHour", (date: Date) => string> & Record<"daylight", (date: Date) => number>
   const at = (hour: number) => new Date(2026, 11, 23, hour)
-  assert.deepEqual([0, 1, 2, 5, 6, 9, 12, 15, 18, 21].map((hour) => canonicalHour(at(hour))), ["Compline", "Compline", "Matins", "Lauds", "Prime", "Terce", "Sext", "None", "Vespers", "Compline"])
+  assert.deepEqual([0, 1, 2, 5, 6, 9, 12, 15, 18, 21].map((hour) => canonicalHour(at(hour))), ["Compline", "Compline", "Matins", "Lauds", "Prime", "Terce", "Sext", "Nones", "Vespers", "Compline"])
   assert.equal(daylight(at(0)), 0)
   assert.equal(daylight(at(12)), 1)
 })
