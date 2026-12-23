@@ -1,11 +1,11 @@
 // AI-Model: claude-opus-5-6
 import { execFile } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { freemem } from "node:os"
 import { delimiter, join } from "node:path"
 import { promisify } from "node:util"
 import type { Author, ModelOption, QuotaWindow } from "../../shared/types.ts"
 import { dataDir, root, type PrivateConfig } from "../config.ts"
+import { homeEnv, launch } from "../program.ts"
 import { AcpConnection, AcpError, connectionLost } from "./acp.ts"
 import { PrayerError, splitModel, type ErrorKind, type PrayerAnswer, type PrayerRequest, type Provider } from "./provider.ts"
 
@@ -100,7 +100,7 @@ export class Antigravity implements Provider {
     writeFileSync(settingsFile, JSON.stringify({ ...old, useG1Credits: false }, null, 2))
 
     const env: NodeJS.ProcessEnv = {
-      HOME: this.#home,
+      ...homeEnv(this.#home),
       PATH: process.env.PATH ?? ["/usr/local/bin", "/usr/bin"].join(delimiter),
       LANG: process.env.LANG ?? "C.UTF-8",
       TERM: process.env.TERM,
@@ -117,7 +117,8 @@ export class Antigravity implements Provider {
 
   capacity(): { agents: number; atOnce: number } {
     const used = this.#processes.size ? this.#sessions.size * sessionMb + processMb : 0
-    const spare = (freemem() / 1e6) * 0.5 + used
+    // not freemem(): on macOS it leaves out what the system would give back at once, and hardly anything remains
+    const spare = (process.availableMemory() / 1e6) * 0.5 + used
     return { agents: Math.max(1, Math.min(mostAgents, Math.floor((spare - processMb) / sessionMb))), atOnce: mostAtOnce }
   }
 
@@ -183,7 +184,7 @@ export class Antigravity implements Provider {
   async quota(): Promise<QuotaWindow[]> {
     const { program, cwd, env } = this.prepare()
     try {
-      const { stdout } = await run(program, ["usage", "--json"], { cwd, env, timeout: 40_000 })
+      const { stdout } = await run(...launch(program, ["usage", "--json"]), { cwd, env, timeout: 40_000, windowsHide: true })
       return parseUsage(stdout)
     } catch (error) {
       throw asPrayerError(error)
@@ -326,7 +327,7 @@ export class Antigravity implements Provider {
     const { program, cwd, env } = this.prepare()
     const args = ["conversations", "clean", "--older-than", "1h", "--keep-recent", String(this.#sessions.size * 2), "--yes"]
     try {
-      await run(program, args, { cwd, env, timeout: 60_000 })
+      await run(...launch(program, args), { cwd, env, timeout: 60_000, windowsHide: true })
     } catch (error) {
       console.error("Could not clean up old conversations:", error instanceof Error ? error.message : error)
     }

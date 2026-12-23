@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs"
 import { join } from "node:path"
 import type { Author, ModelOption, QuotaWindow, Usage } from "../../shared/types.ts"
 import { dataDir } from "../config.ts"
+import { homeEnv } from "../program.ts"
 import { AcpConnection } from "./acp.ts"
 import { cleanEnv, planWindows, Pleas, type PlanOptions } from "./plan.ts"
 import { PrayerError, splitModel, type ErrorKind, type PrayerAnswer, type PrayerRequest, type Provider } from "./provider.ts"
@@ -15,6 +16,8 @@ const efforts = ["low", "medium", "high"]
 /** The agents pray and do nothing else. */
 const nothingElse = [
   "project_doc_max_bytes=0",
+  // Codex on Windows looks for skills in the everyday home, whatever the environment says
+  "skills.include_instructions=false",
   `web_search="disabled"`,
   `cli_auth_credentials_store="file"`,
   ...["shell_tool", "apps", "plugins", "multi_agent"].map((feature) => `features.${feature}=false`),
@@ -43,7 +46,7 @@ export const codexHome = join(dataDir, "codex-home")
 async function connect(program: string, home: string): Promise<{ connection: AcpConnection; version: string }> {
   const work = join(home, "work")
   mkdirSync(work, { recursive: true, mode: 0o700 })
-  const env = { ...cleanEnv(/^(CODEX|OPENAI)_/), CODEX_HOME: home, HOME: home }
+  const env = { ...cleanEnv(/^(CODEX|OPENAI)_/), CODEX_HOME: home, ...homeEnv(home) }
   const connection = new AcpConnection(program, ["app-server", ...nothingElse], { cwd: work, env })
   try {
     const { userAgent } = await connection.call<{ userAgent?: string }>("initialize", { clientInfo: { name: "orans", title: "Orans", version: "0.1.0" } }, askMs)

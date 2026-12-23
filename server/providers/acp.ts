@@ -1,6 +1,7 @@
 // AI-Model: claude-opus-5-6
 import { spawn, type ChildProcess } from "node:child_process"
 import { createInterface } from "node:readline"
+import { launch } from "../program.ts"
 
 export class AcpError extends Error {
   readonly code: number
@@ -41,7 +42,7 @@ export class AcpConnection {
   #gone = false
 
   constructor(program: string, args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }) {
-    this.#child = spawn(program, args, { ...options, stdio: ["pipe", "pipe", "pipe"] })
+    this.#child = spawn(...launch(program, args), { ...options, stdio: ["pipe", "pipe", "pipe"], windowsHide: true })
     this.#child.stdin!.on("error", () => {}) // the exit tells more
     this.#child.stderr!.setEncoding("utf8").on("data", (text: string) => (this.#stderr = (this.#stderr + text).slice(-2000)))
     createInterface({ input: this.#child.stdout! }).on("line", (line) => this.#read(line))

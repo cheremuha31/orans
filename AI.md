@@ -8,7 +8,7 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
-| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 69 |
+| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 73 |
 | GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The interface: panels, settings, the list of prayers. Reviewed the engine | 9 |
 
 ## Prays while it runs
@@ -34,7 +34,9 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 
 ### Claude Opus 5.6
 
+- `.gitattributes`
 - `.githooks/commit-msg`
+- `.github/workflows/check.yml`
 - `.github/workflows/site.yml`
 - `.gitignore`
 - `README.md`
@@ -67,6 +69,7 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `server/meter.ts`
 - `server/monument.ts`
 - `server/pacing.ts`
+- `server/program.ts`
 - `server/prompt.ts`
 - `server/provenance.ts`
 - `server/providers/acp.ts`
@@ -92,6 +95,7 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `test/nave.test.ts`
 - `test/pacing.test.ts`
 - `test/plans.test.ts`
+- `test/platform.test.ts`
 - `test/text.test.ts`
 - `tsconfig.json`
 - `web/app.js`

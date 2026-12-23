@@ -168,15 +168,17 @@ test("the owner changes who prays while it runs", async (t) => {
 test("the sign-in of the CLI works without a terminal", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "orans-login-"))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  const program = join(dir, "agy")
+  const program = join(dir, "agy.mjs")
   writeFileSync(
     program,
-    `#!/bin/sh
-printf 'Open this link:\\n\\n  https://accounts.google.com/o/oauth2/auth?x=1&state=2\\n\\nThen paste:\\n'
-read code
-[ "$code" = good ] && exit 0
-echo "login failed: bad code" >&2
-exit 1
+    `#!/usr/bin/env node
+import { createInterface } from "node:readline"
+console.log("Open this link:\\n\\n  https://accounts.google.com/o/oauth2/auth?x=1&state=2\\n\\nThen paste:")
+createInterface({ input: process.stdin }).once("line", (code) => {
+  if (code === "good") process.exit(0)
+  console.error("login failed: bad code")
+  process.exit(1)
+})
 `,
   )
   chmodSync(program, 0o755)

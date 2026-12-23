@@ -1,7 +1,7 @@
 // AI-Model: claude-opus-5-6
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
-import { delimiter, isAbsolute, join } from "node:path"
+import { join } from "node:path"
 import type { SourceConfig } from "./house.ts"
 
 export const root = join(import.meta.dirname, "..")
@@ -50,9 +50,3 @@ export function saveSource(config: SourceConfig): void {
 
 /** What an agent is told, without the header for Antigravity CLI. */
 export const supplicant = () => readFileSync(join(root, "agents/supplicant.md"), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim()
-
-export function isInstalled(program: string): boolean {
-  if (isAbsolute(program)) return existsSync(program)
-  const endings = process.platform === "win32" ? [".exe", ".cmd"] : [""]
-  return (process.env.PATH ?? "").split(delimiter).some((folder) => endings.some((ending) => existsSync(join(folder, program + ending))))
-}

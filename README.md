@@ -44,7 +44,7 @@ In the Middle Ages people left money so that priests would pray for them every d
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 24 or newer. There is nothing to build.
+You need [Node.js](https://nodejs.org) 24 or newer, on Linux, macOS or Windows. There is nothing to build.
 
 ```sh
 git clone https://github.com/cheremuha31/orans.git
@@ -52,9 +52,11 @@ cd orans
 npm start
 ```
 
+If PowerShell says that running scripts is disabled, use `npm.cmd start`.
+
 Your browser opens with a simulation. Press **Connect real AI** to choose who prays. Everything else is done in the interface.
 
-On Linux, `npm run app` puts Orans into the application menu, so that the terminal is no longer needed. When Orans is already running, it only opens the page. To stop it: **Who prays**, then **Quit Orans**.
+On Linux, `npm run app` puts Orans into the application menu, so that the terminal is no longer needed. When Orans is already running, it only opens the page. On macOS and Windows use **Install** in the menu of the browser instead. To stop it: **Who prays**, then **Quit Orans**.
 
 ## Who prays
 

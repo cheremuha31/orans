@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { createInterface } from "node:readline"
 import type { Author, ModelOption, QuotaWindow, Usage } from "../../shared/types.ts"
 import { dataDir } from "../config.ts"
+import { launch } from "../program.ts"
 import { cleanEnv, planWindows, Pleas, type PlanOptions } from "./plan.ts"
 import { PrayerError, splitModel, type ErrorKind, type PrayerAnswer, type PrayerRequest, type Provider } from "./provider.ts"
 
@@ -172,7 +173,7 @@ export class Claude implements Provider {
     mkdirSync(this.#work, { recursive: true })
     const common = ["-p", "--output-format", "stream-json", "--verbose", "--tools", "", "--safe-mode", "--strict-mcp-config", "--no-session-persistence"]
     const env = cleanEnv(/^(CLAUDE|ANTHROPIC)/, ["CLAUDE_CONFIG_DIR"])
-    const child = spawn(this.#program, [...common, ...args], { cwd: this.#work, env, stdio: ["pipe", "pipe", "pipe"] })
+    const child = spawn(...launch(this.#program, [...common, ...args]), { cwd: this.#work, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true })
     this.#running.add(child)
     return new Promise((resolve, reject) => {
       let problem: PrayerError | null = null

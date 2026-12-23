@@ -1,5 +1,6 @@
 // AI-Model: claude-opus-5-6
 import { spawn, type ChildProcess } from "node:child_process"
+import { launch } from "../program.ts"
 import type { Antigravity } from "./antigravity.ts"
 
 const linkMs = 30_000
@@ -21,7 +22,7 @@ export class AntigravityLogin {
   start(): Promise<string> {
     this.cancel()
     const { program, cwd, env } = this.#provider.prepare()
-    const child = spawn(program, ["acp", "--login"], { cwd, env, stdio: ["pipe", "pipe", "pipe"] })
+    const child = spawn(...launch(program, ["acp", "--login"]), { cwd, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true })
     this.#child = child
     this.#output = ""
     child.stdin.on("error", () => {}) // the exit tells more

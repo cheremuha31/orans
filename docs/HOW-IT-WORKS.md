@@ -43,7 +43,7 @@ With `account` the engine refuses to run on any other one. With `neverOffered` i
 
 ## What stays private
 
-Nothing personal is in this repository. It lives in your home folder:
+Nothing personal is in this repository. It lives in your home folder, on Windows too (`C:\Users\you\.config\orans`):
 
 | Where | What |
 | --- | --- |
@@ -62,6 +62,7 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/pacing.ts` | how many and how often |
 | `server/meter.ts` | what a prayer costs |
 | `server/house.ts` | who prays, and the change from one to another |
+| `server/program.ts` | how other programs are found and started on Linux, macOS and Windows |
 | `server/providers/` | Antigravity CLI, Claude Code, Codex, OpenRouter and other servers with the OpenAI API, the simulation |
 | `browser/` | what replaces Node on the website |
 | `shared/` | the contract with the interface, and its browser client |

@@ -3,12 +3,13 @@ import { spawn } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
-import { configDir, dataDir, isInstalled, readConfig, readSource, root, saveSource, supplicant } from "./config.ts"
+import { configDir, dataDir, readConfig, readSource, root, saveSource, supplicant } from "./config.ts"
 import { defaultPlanPerDay, House } from "./house.ts"
 import { makeServer } from "./http.ts"
 import { Intentions } from "./intentions.ts"
 import type { SphereText } from "./monument.ts"
 import type { PlanKind } from "../shared/types.ts"
+import { findProgram } from "./program.ts"
 import { readProvenance } from "./provenance.ts"
 import { Antigravity } from "./providers/antigravity.ts"
 import { Claude } from "./providers/claude.ts"
@@ -55,7 +56,7 @@ const house = new House({
   provenance: readProvenance,
   // the first start shows at once what it is
   firstSettings: (kind) => (kind === "simulation" && !values.simulate ? { praying: true, pace: "manual", speed: 20 } : {}),
-  installed: (kind) => isInstalled({ antigravity: config.agy, claude: config.claude, codex: config.codex }[kind as string] ?? kind),
+  installed: (kind) => findProgram({ antigravity: config.agy, claude: config.claude, codex: config.codex }[kind as string] ?? kind) !== null,
 })
 const logins = { antigravity: new AntigravityLogin(new Antigravity(config)), codex: new CodexLogin(config.codex) }
 
