@@ -120,7 +120,8 @@ export class Codex implements Provider {
   async pray({ agent, model: id, prompt, intention, onThought, onText }: PrayerRequest): Promise<PrayerAnswer> {
     const { model, effort } = splitModel(id)
     let thread: string | null = null
-    let turnId: string | null = null
+    let turnId = ""
+    let ended = false
     let timer: NodeJS.Timeout | undefined
     let connection: AcpConnection | null = null
     try {
@@ -148,7 +149,7 @@ export class Codex implements Provider {
             Object.assign(usage, { input: inputTokens - cachedInputTokens, cached: cachedInputTokens, output: outputTokens, thoughts: reasoningOutputTokens })
           }
           if (method !== "turn/completed" || !turn) return
-          turnId = null
+          ended = true
           if (turn.status === "completed") resolve()
           else reject(codexError(turn.error?.message ?? `the turn ${turn.status}`, turn.error?.codexErrorInfo))
         })
@@ -167,7 +168,7 @@ export class Codex implements Provider {
       if (thread) {
         this.#listeners.delete(thread)
         // a turn that hangs is told to stop; when the process has gone there is nothing to leave
-        if (turnId) connection?.call("turn/interrupt", { threadId: thread, turnId }, askMs).catch(() => {})
+        if (turnId && !ended) connection?.call("turn/interrupt", { threadId: thread, turnId }, askMs).catch(() => {})
         connection?.call("thread/unsubscribe", { threadId: thread }, askMs).catch(() => {})
       }
     }

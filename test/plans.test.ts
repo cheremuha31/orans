@@ -1,6 +1,6 @@
 // AI-Model: claude-opus-5-6
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, test, type TestContext } from "node:test"
@@ -72,7 +72,7 @@ for (const which of ["claude", "codex"] as const) {
   })
 
   test(`${which}: failures are sorted by what helps`, async (t) => {
-    const { provider, pray, behave } = build(t, which)
+    const { home, provider, pray, behave, asked } = build(t, which)
     behave({ prompt: "quota" })
     await assert.rejects(pray(), kind("quota"))
     behave({ prompt: "die" })
@@ -82,10 +82,13 @@ for (const which of ["claude", "codex"] as const) {
     await assert.rejects(provider.open(), kind("blocked"))
     behave({ prompt: "hang" })
     await provider.close()
+    rmSync(join(home, "asked.jsonl"), { force: true })
     const waiting = assert.rejects(pray(), kind("cancelled"))
-    await new Promise((next) => setTimeout(next, 500))
+    const heard = () => existsSync(join(home, "asked.jsonl")) && asked().some(({ prompt, method }) => prompt || method === "turn/start")
+    while (!heard()) await new Promise((next) => setTimeout(next, 10))
     await provider.close()
     await waiting
+    if (which === "codex") assert.equal(asked().some(({ method }) => method === "turn/interrupt"), false, "a turn that ended is not told to stop")
   })
 
   test(`${which}: a missing program is an error, not a crash`, async () => {
