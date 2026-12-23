@@ -361,7 +361,10 @@ export class Monument {
     // be silent for too long, but new ones come only when there is room for many: no coming and going all the time.
     // `settle`: the owner changed something, so the number must be exact.
     const now = this.#agents.size
-    if (this.#settings.agents === "max" && !settle && now < plan.agents && now > plan.agents * 0.85) return make({ ...this.#settings, agents: now })
+    const few = !settle && now < plan.agents && now > plan.agents * 0.85
+    // a spent quota carries nobody, but they do not leave: they wait for the reset
+    const spent = plan.gapMs === null && now > plan.agents
+    if (this.#settings.agents === "max" && (few || spent)) return make({ ...this.#settings, agents: now })
     return plan
   }
 

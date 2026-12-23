@@ -235,3 +235,16 @@ test("max agents: nobody is silent for longer than allowed when prayers turn out
   assert.equal(agents.length, plan.maxAgents)
   assert.ok((agents.length * plan.gapMs!) / 60_000 <= 60)
 })
+
+test("max agents: when the quota is spent they wait for the reset together", async (t) => {
+  const { monument, provider, mirror } = build(t, { agents: "max", longestSilence: 60 })
+  await monument.start()
+  const before = mirror().agents.length
+  assert.ok(before > 100)
+  t.mock.method(provider, "quota", async () => [{ id: "gemini-weekly", name: "Weekly Limit", remaining: 0.5, resetAt: Date.now() + 3_600_000 }])
+  monument.change({ praying: true })
+  await until(() => mirror().status.kind === "exhausted", "exhausted")
+  assert.equal(mirror().agents.length, before)
+  monument.change({ language: "en" })
+  assert.equal(mirror().agents.length, before)
+})
