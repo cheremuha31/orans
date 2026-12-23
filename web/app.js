@@ -1,6 +1,7 @@
-// AI-Model: gpt-6.3-astra
+// AI-Model: gpt-6.3-astra, claude-opus-5-6
 import { api, connect } from "./client.js"
-import { petalNumber, petalOf, vigil } from "./nave.js"
+import { vigil } from "./nave.js"
+import { canonicalHour, plates, roots } from "./references.js"
 import { lection } from "./lection.js"
 import { settings, number, date } from "./settings.js"
 import { finishSignIn, intentionField, sourcePanel } from "./source.js"
@@ -37,13 +38,24 @@ const agent = (id) => state.agents.find((a) => a.id === id)
 const signature = (by) =>
   by.kind === "simulation" ? `Simulation (${by.effort}) / Sample by Claude Opus 5.6` : `${modelName(by)} / ${by.harness}`
 const modelName = (by) => (by.kind === "simulation" ? "Simulation" : by.name + (by.effort && ` (${by.effort})`))
-/** The medallion of a sphere, cut out of the picture of the window: the rose has a radius of 636 pixels there. */
-function petal(sphere) {
-  const { x, y } = petalOf(petalNumber(state.spheres, sphere))
-  const el = node("i", null, "petal")
-  const scale = 40 / 150
-  el.style.backgroundSize = `${1272 * scale}px`
-  el.style.backgroundPosition = `${20 - 636 * (1 + x) * scale}px ${20 - 636 * (1 - y) * scale}px`
+const plate = (sphere, small) => `./assets/plates/${sphere}${small ? "-small" : ""}.webp`
+/** A work of art with its caption. */
+function figure(sphere) {
+  const { title, by, why, link, license } = plates[sphere]
+  const el = node("figure"),
+    image = node("img"),
+    caption = node("figcaption")
+  image.src = plate(sphere)
+  image.alt = title
+  caption.append(node("p", why, "why"), source(title, link), node("small", `${by}. ${license}.`))
+  el.append(image, caption)
+  return el
+}
+function source(label, link) {
+  const el = node("a", label)
+  el.href = link
+  el.target = "_blank"
+  el.rel = "noreferrer"
   return el
 }
 const plural = (n, label) => `${number(n)} ${label}${n === 1 ? "" : "s"}`
@@ -51,17 +63,19 @@ const readWords = lection(
   $("lection"),
   ({ live, value }) => live ? open("agent", value.id) : open("prayer", value),
   sphereName,
-  signature
+  signature,
+  (sphere) => plate(sphere, true)
 )
 const draw = vigil(
   $("scene"),
-  (item) => open(item.id ? "agent" : "sphere", item.id || item.sphere),
+  (item) => (item.candle ? open("settings") : open(item.id ? "agent" : "sphere", item.id || item.sphere)),
   (item, half) => {
     const tip = $("tooltip"),
       a = item?.id && agent(item.id)
-    tip.hidden = !item || (!a && !item.sphere)
+    const candle = item?.candle && state.quota.windows.find(({ id }) => id === item.candle)
+    tip.hidden = !item || (!a && !item.sphere && !candle)
     if (tip.hidden) return
-    tip.textContent = a ? `Agent ${a.id} / ${sphereName(a.sphere)} / ${a.phase}` : sphereName(item.sphere)
+    tip.textContent = a ? `Agent ${a.id} / ${sphereName(a.sphere)} / ${a.phase}` : candle ? `${candle.name}: ${Math.round(candle.remaining)}% left, new on ${date(candle.resetAt)}` : sphereName(item.sphere)
     const scene = $("scene")
     const x = scene.offsetLeft + scene.clientWidth * (.5 + item.x / (2 * half))
     const y = scene.offsetTop + ((item.y - (item.size || 22) - 9) * scene.clientHeight) / 1000
@@ -83,7 +97,7 @@ function captionFor(status, count, active, running) {
 
 function render() {
   $("toggle").disabled = busy || !connected
-  for (const id of ["source", "settings", "pace", "spheres", "archive", "credits"]) $(id).disabled = !state
+  for (const id of ["source", "settings", "pace", "spheres", "archive", "references", "credits"]) $(id).disabled = !state
   const status = state?.status
   const fault = connected && ["retrying", "blocked", "exhausted"].includes(status.kind)
   const message = problem || offline || (fault ? `${status.message || status.kind}${status.until ? ` / Resumes ${date(status.until)}` : ""}` : "")
@@ -100,7 +114,7 @@ function render() {
   const caption = captionFor(status.kind, count, active.length, running)
   const quiet = main.classList.contains("quiet")
   const liveModels = quiet && [...new Set(active.filter((a) => a.by).map((a) => modelName(a.by)))].join(", ")
-  text("topline", quiet ? `${liveModels || modelName(by)} / ${caption}` : state.recent.length || active.length ? caption : "")
+  text("topline", quiet ? `${liveModels || modelName(by)} / ${caption}` : `${canonicalHour(new Date())} / ${caption}`)
   text("model", modelName(by))
   text("creditLabel", simulation && innerWidth > 540 ? "No live AI / Credits" : "AI credits")
   text("rate", plan.gapMs ? `${number(plan.prayersPerHour)}${innerWidth > 540 ? " prayers" : ""}/h` : "No quota available")
@@ -170,7 +184,8 @@ function open(page, data, returning = false) {
     agent: `Agent ${data}`,
     prayer: "Prayer",
     archive: "Prayer archive",
-    credits: "AI credits",
+    credits: "Colophon",
+    references: "References",
     settings: "Settings",
     source: "Who prays",
   }
@@ -180,14 +195,18 @@ function open(page, data, returning = false) {
   $("close").focus({ preventScroll: true })
   if (page === "spheres") {
     const info = node("p")
-    body.append(info)
+    const shelf = node("div", null, "shelf")
+    body.append(info, shelf)
     const counts = state.spheres.map((s) => {
       const item = button(s.name.en, () => open("sphere", s.id))
-      const icon = petal(s.id)
+      const image = node("img")
+      image.src = plate(s.id, true)
+      image.alt = ""
       const count = node("small")
-      item.prepend(icon)
+      item.className = "plate"
+      item.prepend(image)
       item.append(count)
-      body.append(item)
+      shelf.append(item)
       return count
     })
     updatePanel = () => {
@@ -201,7 +220,7 @@ function open(page, data, returning = false) {
   if (page === "sphere") {
     const s = state.spheres.find((s) => s.id === data),
       list = node("div")
-    body.append(node("p", s.about))
+    body.append(figure(s.id), node("p", `Agents pray for ${s.about}.`))
     intentionField(body, s.id, state.simulation)
     body.append(
       button("Read prayers for this sphere", () => open("archive", s.id), "link"),
@@ -259,7 +278,14 @@ function open(page, data, returning = false) {
     )
   if (page === "archive") archive(body, data)
   if (page === "credits") credits(body)
-  if (page === "source") sourcePanel(body, () => drawer.close())
+  if (page === "source") {
+    const hands = node("img", null, "hands")
+    hands.src = plate("hands")
+    hands.alt = "Praying Hands by Albrecht Dürer, 1508"
+    body.append(hands)
+    sourcePanel(body, () => drawer.close())
+  }
+  if (page === "references") references(body)
   if (page === "settings")
     updatePanel = settings(
       body,
@@ -294,7 +320,8 @@ function prayer(p, live = false) {
   return article
 }
 function archive(body, sphere) {
-  let before
+  let before,
+    lastHour
   const list = node("div"),
     more = button("Older prayers", load, "link"),
     error = node("p")
@@ -304,7 +331,12 @@ function archive(body, sphere) {
     try {
       const page = await api.prayers({ sphere, before, limit: 25 })
       if (!page.length && !before) list.textContent = "No prayers yet."
-      for (const p of page) list.append(prayer(p))
+      for (const p of page) {
+        const at = new Date(p.at)
+        const hour = `${canonicalHour(at)}, ${at.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`
+        if (hour !== lastHour) list.append(node("h3", (lastHour = hour)))
+        list.append(prayer(p))
+      }
       before = page.at(-1)?.id
       more.hidden = page.length < 25
     } catch (e) {
@@ -326,11 +358,16 @@ function archive(body, sphere) {
   )
   load()
 }
+/** Nothing here is from thin air. */
+function references(body) {
+  for (const { part, source: name, text: about, link } of roots) body.append(node("h3", part), source(name, link), node("p", about))
+  body.append(node("h3", "The spheres of life"))
+  for (const s of state.spheres) if (plates[s.id]) body.append(figure(s.id), button(sphereName(s.id), () => open("sphere", s.id), "link"))
+}
 async function credits(body) {
-  const pictures = node("p", "The statues are scans by the Cleveland Museum of Art. The hall is Lincoln Cathedral by David Iliff (CC BY-SA 3.0), the window is Notre-Dame de Paris by Krzysztof Mizera (CC BY-SA 4.0) and Jean-Pol Grandmont (CC BY 4.0), both changed. ")
-  const sources = node("a", "Sources")
-  sources.href = "https://github.com/cheremuha31/orans/blob/main/web/assets/README.md"
-  pictures.append(sources)
+  body.append(node("p", "The last page of an old book says who made it. Here it says which AI."))
+  const pictures = node("p", "The statues are scans by the Cleveland Museum of Art. The hall is Lincoln Cathedral by David Iliff (CC BY-SA 3.0), the window is Notre-Dame de Paris by Krzysztof Mizera (CC BY-SA 4.0) and Jean-Pol Grandmont (CC BY 4.0), the clock is by DeFacto (CC BY-SA 4.0), all changed. ")
+  pictures.append(source("Sources", "https://github.com/cheremuha31/orans/blob/main/web/assets/README.md"))
   body.append(
     node("h3", "Prayer voice"),
     node("p", signature(state.by)),
@@ -359,12 +396,12 @@ async function credits(body) {
         files
       )
     }
-    body.append(node("h3", "Pictures"), pictures)
+    body.append(node("h3", "Pictures"), pictures, button("Where every part comes from", () => open("references"), "link"))
   } catch (e) {
     body.append(node("p", e.message))
   }
 }
-for (const page of ["source", "settings", "spheres", "archive", "credits"]) $(page).onclick = () => open(page)
+for (const page of ["source", "settings", "spheres", "archive", "references", "credits"]) $(page).onclick = () => open(page)
 $("pace").onclick = () => open("settings")
 $("close").onclick = () => drawer.close()
 $("back").onclick = () => {

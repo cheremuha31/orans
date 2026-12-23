@@ -8,7 +8,7 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
-| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 65 |
+| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 69 |
 | GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The interface: panels, settings, the list of prayers. Reviewed the engine | 9 |
 
 ## Prays while it runs
@@ -47,6 +47,7 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `data/spheres.json`
 - `docs/HOW-IT-WORKS.md`
 - `docs/INTERFACE.md`
+- `docs/REFERENCES.md`
 - `docs/settings.jpg`
 - `docs/vigil.webp`
 - `package.json`
@@ -54,6 +55,7 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `scripts/app.ts`
 - `scripts/art/mourners.mjs`
 - `scripts/art/nave.py`
+- `scripts/art/plates.py`
 - `scripts/doctor.ts`
 - `scripts/login.ts`
 - `scripts/site.ts`
@@ -92,11 +94,13 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `test/plans.test.ts`
 - `test/text.test.ts`
 - `tsconfig.json`
+- `web/app.js`
 - `web/assets/README.md`
 - `web/lection.js`
 - `web/manifest.webmanifest`
 - `web/nave.css`
 - `web/nave.js`
+- `web/references.js`
 - `web/source.css`
 - `web/source.js`
 
@@ -127,4 +131,40 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `web/assets/nave.webp`: photograph by David Iliff, CC BY-SA 3.0, put together by scripts/art/nave.py
 - `web/assets/old-standard-cyrillic.woff2`: Old Standard TT, OFL 1.1
 - `web/assets/old-standard-latin.woff2`: Old Standard TT, OFL 1.1
+- `web/assets/plates/caller-small.webp`: a real work, see web/references.js
+- `web/assets/plates/caller.webp`: a real work, see web/references.js
+- `web/assets/plates/craft-small.webp`: a real work, see web/references.js
+- `web/assets/plates/craft.webp`: a real work, see web/references.js
+- `web/assets/plates/creation-small.webp`: a real work, see web/references.js
+- `web/assets/plates/creation.webp`: a real work, see web/references.js
+- `web/assets/plates/family-small.webp`: a real work, see web/references.js
+- `web/assets/plates/family.webp`: a real work, see web/references.js
+- `web/assets/plates/friendship-small.webp`: a real work, see web/references.js
+- `web/assets/plates/friendship.webp`: a real work, see web/references.js
+- `web/assets/plates/future-small.webp`: a real work, see web/references.js
+- `web/assets/plates/future.webp`: a real work, see web/references.js
+- `web/assets/plates/hands.webp`: a real work, see web/references.js
+- `web/assets/plates/health-small.webp`: a real work, see web/references.js
+- `web/assets/plates/health.webp`: a real work, see web/references.js
+- `web/assets/plates/home-small.webp`: a real work, see web/references.js
+- `web/assets/plates/home.webp`: a real work, see web/references.js
+- `web/assets/plates/joy-small.webp`: a real work, see web/references.js
+- `web/assets/plates/joy.webp`: a real work, see web/references.js
+- `web/assets/plates/love-small.webp`: a real work, see web/references.js
+- `web/assets/plates/love.webp`: a real work, see web/references.js
+- `web/assets/plates/meaning-small.webp`: a real work, see web/references.js
+- `web/assets/plates/meaning.webp`: a real work, see web/references.js
+- `web/assets/plates/mind-small.webp`: a real work, see web/references.js
+- `web/assets/plates/mind.webp`: a real work, see web/references.js
+- `web/assets/plates/money-small.webp`: a real work, see web/references.js
+- `web/assets/plates/money.webp`: a real work, see web/references.js
+- `web/assets/plates/safety-small.webp`: a real work, see web/references.js
+- `web/assets/plates/safety.webp`: a real work, see web/references.js
+- `web/assets/plates/sleep-small.webp`: a real work, see web/references.js
+- `web/assets/plates/sleep.webp`: a real work, see web/references.js
+- `web/assets/plates/study-small.webp`: a real work, see web/references.js
+- `web/assets/plates/study.webp`: a real work, see web/references.js
+- `web/assets/plates/time-small.webp`: a real work, see web/references.js
+- `web/assets/plates/time.webp`: a real work, see web/references.js
+- `web/assets/unifraktur-cook.woff2`: UnifrakturCook, OFL 1.1
 - `web/vendor/three.js`: three.js 0.188.0, https://threejs.org, MIT license

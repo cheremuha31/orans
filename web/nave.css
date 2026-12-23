@@ -2,15 +2,17 @@
 @font-face { font-family: "Old Standard"; src: url("./assets/old-standard-latin.woff2") format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122 }
 @font-face { font-family: "Old Standard"; src: url("./assets/old-standard-cyrillic.woff2") format("woff2"); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116 }
 
-/* Night, stone, and one color: the candle. It belongs to what is alive now. */
+@font-face { font-family: "Unifraktur Cook"; src: url("./assets/unifraktur-cook.woff2") format("woff2"); font-weight: 400 700; font-display: swap }
+
+/* The Black Hours: dyed black vellum, silver and gold ink, blue borders. Before: night, stone, and one color: the candle. It belongs to what is alive now. */
 /* stronger than :root in index.html and style.css */
 html:root {
   --bg: #07090c;
-  --surface: #0e1115;
-  --line: #2a3038;
-  --text: #ece8e0;
-  --muted: #a0a5ab;
-  --gold: #e8d9c0;
+  --surface: #0b0e14;
+  --line: #26344a;
+  --text: #dfe2e6;
+  --muted: #9ba5b4;
+  --gold: #e3bd6a;
   --candle: #ffb765;
   --error: #ff9c80;
   --serif: "Old Standard", Georgia, "Liberation Serif", serif;
@@ -69,10 +71,34 @@ main.quiet #inscription#inscription { display: block; bottom: 5% }
 /* Phosphor icons are filled. On a wide screen the words are enough. */
 svg.icon { fill: currentColor; stroke: none; width: 22px; height: 22px }
 @media (min-width: 1121px) { nav button:not(#focus) svg { display: none } }
-.petal { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #000 url("./assets/glass.webp") no-repeat; filter: brightness(1.25) }
 
 h1 img { height: 1em; border-radius: 50% }
-h1 { letter-spacing: -.01em }
+h1, #panelTitle, .lection-heading h2, #panel h3, legend { font-family: "Unifraktur Cook", var(--serif); font-weight: 400; letter-spacing: .005em; color: var(--gold) }
+h1 { font-size: clamp(34px, 3.3vw, 54px) }
+#panelTitle { font-size: 34px }
+
+/* Prints on white paper would be the brightest thing in a dark church. */
+.lection-list img, .shelf img, #panel figure img, .hands { filter: brightness(.86) sepia(.16); background: #000 }
+.lection-list article { display: flow-root }
+.lection-list article img { float: left; width: 84px; height: 84px; margin: 9px 16px 6px 0; object-fit: cover }
+.lection-list article:first-child img { width: 128px; height: 128px; margin-right: 18px }
+.lection-list .speaking img { filter: none }
+.lection-list small { clear: both; padding-top: 4px }
+
+.shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; margin-top: 18px }
+#panel .plate { display: block; text-align: left; min-height: 0 }
+.plate img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px }
+.plate:hover img { filter: none }
+.plate small { display: block }
+
+#panel figure { margin: 0 0 20px }
+#panel figure img { display: block; width: auto; max-width: 100%; max-height: 62vh; background: none }
+#panel figcaption { margin-top: 12px }
+#panel figcaption .why { font: 20px/1.4 var(--serif); color: var(--text); margin-bottom: 8px }
+#panel figcaption small { display: block; font-size: 13px }
+.hands { display: block; width: 100%; height: 300px; object-fit: cover; object-position: 50% 36%; margin-bottom: 18px; filter: brightness(.7) }
+
+
 #title { letter-spacing: 0 }
 #toggle, .apply button { clip-path: none; border-radius: 2px }
 
@@ -103,8 +129,8 @@ h1 { letter-spacing: -.01em }
 }
 
 .lection-heading h2 {
-  font: 400 clamp(27px, 2.45vw, 42px)/1.05 var(--serif);
-  letter-spacing: 0;
+  font-size: clamp(29px, 2.6vw, 44px);
+  line-height: 1.05;
 }
 
 .lection-heading > span {
@@ -341,4 +367,10 @@ header, footer, #notice {
   .lection-list {
     scroll-behavior: auto;
   }
+}
+
+/* On a phone the references are in the colophon. */
+@media (max-width: 600px) {
+  nav #references { display: none }
+  .lection-list article img, .lection-list article:first-child img { width: 92px; height: 92px; margin-right: 14px }
 }

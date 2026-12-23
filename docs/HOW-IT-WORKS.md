@@ -67,6 +67,7 @@ Your intentions are sent to the model provider as part of the prompt.
 | `shared/` | the contract with the interface, and its browser client |
 | `web/nave.js` | the hall, the statues, the window and the flying words |
 | `web/assets/` | the scans, the photographs and the font, [with their sources](../web/assets/README.md) |
+| `web/references.js` | the works behind every part, and the hours of the day |
 | `web/lection.js` | the list of prayers |
 | `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild |
 

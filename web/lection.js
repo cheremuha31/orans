@@ -1,6 +1,6 @@
 // AI-Model: gpt-6.3-astra, claude-opus-5-6
 // A public reading surface. Private words never enter its DOM.
-export function lection(root, inspect, sphereName, signature) {
+export function lection(root, inspect, sphereName, signature, plate) {
   const list = document.createElement("div")
   list.className = "lection-list"
   list.setAttribute("role", "list")
@@ -33,8 +33,11 @@ export function lection(root, inspect, sphereName, signature) {
     const words = document.createElement("p")
     words.dir = "auto"
     const author = document.createElement("small")
-    item.append(source, words, author)
-    const row = { item, source, name, phase, words, author, value: null }
+    // every prayer begins with a picture, as in a book of hours
+    const picture = document.createElement("img")
+    picture.alt = ""
+    item.append(source, picture, words, author)
+    const row = { picture, item, source, name, phase, words, author, value: null }
     source.onclick = () => {
       if (row.value) inspect(row.value)
     }
@@ -81,6 +84,8 @@ export function lection(root, inspect, sphereName, signature) {
       const id = entry.live ? p.id : p.agent
       set(row.name, `${sphereName(p.sphere)} / Agent ${id}`)
       set(row.phase, entry.live ? "Live" : "")
+      const src = plate(p.sphere)
+      if (row.picture.getAttribute("src") !== src) row.picture.src = src
       set(row.words, entry.live ? p.words : p.text)
       set(row.author, signature(p.by))
       ordered.push(row)

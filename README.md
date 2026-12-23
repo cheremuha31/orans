@@ -19,9 +19,18 @@
 
 Orans runs on your computer and opens in the browser. Each agent prays for one of 17 spheres of your life, such as health, sleep, friendship or money. The first is you as the one who calls AI agents. A language model writes every prayer at that moment, and you can read it as it appears.
 
-The words of every prayer fly into a rose window. Each sphere has its own petal there, which lights up when a prayer arrives. The figures are 3D scans of mourners from the tombs of the dukes of Burgundy, the hall is Lincoln Cathedral, the window is the north rose of Notre-Dame de Paris. [Sources](web/assets/README.md)
+In the Middle Ages people left money so that priests would pray for them every day. This was called a chantry. Orans is a chantry for the owner of an AI subscription: the money is a quota, and the priests are agents.
 
-The name comes from the *orans*, a figure in early Christian art that prays with raised hands.
+## Made after real things
+
+- **Hall:** Lincoln Cathedral, where three bishops built their own chantries.
+- **Agents:** 3D scans of stone mourners from the tombs of the dukes of Burgundy.
+- **Window:** the north rose of Notre-Dame de Paris. Every sphere of life has a petal. The words of a prayer fly into it, and it lights up.
+- **Candles:** King Alfred measured his hours of prayer with candles. Here a candle is a limit of your plan, as tall as what is left of it.
+- **Hours:** the day goes from Matins to Compline, and the light in the hall follows.
+- **Pictures:** every sphere has a work of its own, by Goya, Dürer, Holbein, Doré, Friedrich, Piranesi, or from Nosferatu, Caligari and Metropolis.
+
+[All references with their sources](docs/REFERENCES.md)
 
 ## Features
 
@@ -99,6 +108,7 @@ To pray for something specific, open **Spheres**, choose one and write it down. 
 ## Documentation
 
 - [How it works](docs/HOW-IT-WORKS.md): limits, account, privacy and code layout
+- [References](docs/REFERENCES.md): where every part of the picture comes from
 - [Interface of the engine](docs/INTERFACE.md): HTTP API and events, for building your own front end
 
 ## Development
@@ -111,4 +121,4 @@ npm run check    # types, tests, file marks and a search for private data
 
 ## License
 
-The code: [MIT](LICENSE). The photographs of the hall and the window, and the pictures of Orans that show them: CC BY-SA, by David Iliff, Krzysztof Mizera and Jean-Pol Grandmont. [Details](web/assets/README.md)
+The code: [MIT](LICENSE). The photographs of the hall and the window, and the pictures of Orans that show them: CC BY-SA, by David Iliff, Krzysztof Mizera, Jean-Pol Grandmont and DeFacto. [Details](web/assets/README.md)

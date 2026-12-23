@@ -1,6 +1,6 @@
 // AI-Model: gpt-6.3-astra, claude-opus-5-6
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 
 interface Place {
@@ -54,4 +54,30 @@ test("a prayer flies in whole words, and none is lost or said twice", async () =
     }
     assert.deepEqual(said, prayer.split(/\s+/))
   }
+})
+
+test("every sphere has a work of its own, and the document names every source", async () => {
+  // @ts-expect-error browser code without types
+  const { plates, roots } = (await import("../web/references.js")) as {
+    plates: Record<string, { title: string; by: string; why: string; link: string; license: string }>
+    roots: { part: string; source: string; text: string; link: string }[]
+  }
+  const file = (path: string) => new URL(`../${path}`, import.meta.url)
+  const spheres = JSON.parse(readFileSync(file("data/spheres.json"), "utf8")) as { id: string }[]
+  assert.deepEqual(Object.keys(plates).sort(), spheres.map(({ id }) => id).sort())
+  const page = readFileSync(file("docs/REFERENCES.md"), "utf8")
+  for (const [sphere, { title, by, why, link, license }] of Object.entries(plates)) {
+    for (const size of ["", "-small"]) assert.ok(existsSync(file(`web/assets/plates/${sphere}${size}.webp`)), sphere)
+    for (const part of [title, by, why, link, license]) assert.ok(page.includes(part), `docs/REFERENCES.md: ${sphere}: ${part}`)
+  }
+  for (const { part, source, text, link } of roots) for (const words of [part, source, text, link]) assert.ok(page.includes(words), `docs/REFERENCES.md: ${words}`)
+})
+
+test("the day has eight hours of prayer", async () => {
+  // @ts-expect-error browser code without types
+  const { canonicalHour, daylight } = (await import("../web/references.js")) as Record<"canonicalHour", (date: Date) => string> & Record<"daylight", (date: Date) => number>
+  const at = (hour: number) => new Date(2026, 11, 23, hour)
+  assert.deepEqual([0, 1, 2, 5, 6, 9, 12, 15, 18, 21].map((hour) => canonicalHour(at(hour))), ["Compline", "Compline", "Matins", "Lauds", "Prime", "Terce", "Sext", "None", "Vespers", "Compline"])
+  assert.equal(daylight(at(0)), 0)
+  assert.equal(daylight(at(12)), 1)
 })

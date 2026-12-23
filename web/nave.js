@@ -3,6 +3,7 @@
 // its petal in the rose. The words of a prayer rise from the one who says it and fly into that petal, and the petal
 // lights up. Its light falls through the hall, on the floor and on the statues. The pictures: assets/README.md
 import * as THREE from "./vendor/three.js"
+import { daylight } from "./references.js"
 
 const { min, max, abs, sin, cos, ceil, floor, round, hypot, PI } = Math
 const clamp = (x, lo, hi) => min(hi, max(lo, x))
@@ -78,12 +79,18 @@ const shared = {
   /** Light of every petal. */
   petal: { value: new Float32Array(petals) },
   lamp: { value: Array.from({ length: lamps }, () => new THREE.Vector4()) },
+  /** 0 at night, 1 at noon. */
+  day: { value: 0 },
+  /** What the candles before the screen give, 0 to 1. */
+  altar: { value: 1 },
 }
 const f = (x) => x.toFixed(4)
 const lightCode = /* glsl */ `
   uniform vec4 lamp[${lamps}];
   uniform float petal[${petals}];
   uniform sampler2D glass;
+  uniform float day;
+  uniform float altar;
 
   /** The window at a point of the wall, in meters. */
   vec3 windowAt(vec2 p, float blur) {
@@ -99,7 +106,7 @@ const lightCode = /* glsl */ `
     color = pow(color, vec3(2.2));
     color = max(vec3(0.), mix(vec3(dot(color, vec3(.3, .5, .2))), color, 1.45));
     // glass that is hardly lit is cold, glass in full light burns
-    vec3 cold = mix(vec3(dot(color, vec3(.3, .5, .2))), color, .55) * vec3(.3, .42, .75) * .1;
+    vec3 cold = mix(vec3(dot(color, vec3(.3, .5, .2))), color, .55) * mix(vec3(.3, .42, .75) * .1, vec3(.8, .85, 1.) * .3, day);
     return cold + color * light * mix(1., 1.35, smoothstep(.12, .6, r) * (1. - smoothstep(.62, .7, r)));
   }
 
@@ -138,8 +145,8 @@ function backdrop(map) {
       void main() { ray = position; at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `varying vec3 ray; varying vec2 at; uniform sampler2D map; ${lightCode}
       void main() {
-        vec3 day = pow(texture2D(map, at).rgb, vec3(2.2));
-        float grey = dot(day, vec3(.3, .55, .15));
+        vec3 seen = pow(texture2D(map, at).rgb, vec3(2.2));
+        float grey = dot(seen, vec3(.3, .55, .15));
         vec3 eye = vec3(0., ${f(hall.eye)}, 0.);
         vec3 r = normalize(ray);
         // where this pixel is: the ray meets the wall with the rose, the floor, a side or the vault
@@ -151,12 +158,12 @@ function backdrop(map) {
         bool ground = p.y < .02;
         bool end = p.z < ${f(hall.wall + 0.05)};
         vec3 n = ground ? vec3(0., 1., 0.) : end ? vec3(0., 0., 1.) : normalize(vec3(-p.x, 6. - p.y, 2.));
-        vec3 stone = mix(vec3(grey), day, .45) * (.35 + 1.1 * grey);
+        vec3 stone = mix(vec3(grey), seen, .45) * (.35 + 1.1 * grey);
         // the hall is dark, a little moonlight comes from above
         float glow = 0.; vec3 tint = vec3(0.);
         for (int i = 0; i < ${petals}; i++) glow += petal[i];
         glow /= ${f(petals)};
-        vec3 night = stone * vec3(.42, .55, .9) * mix(.34, .62, smoothstep(0., 20., p.y));
+        vec3 night = stone * mix(vec3(.42, .55, .9), vec3(.8, .84, .95), day) * mix(.34, .62, smoothstep(0., 20., p.y)) * (1. + day * .5);
         // the whole window as one soft light
         vec3 to = vec3(0., ${f(rose.y)}, ${f(hall.wall)}) - p;
         float d2 = dot(to, to);
@@ -164,8 +171,8 @@ function backdrop(map) {
         night += stone * vec3(.62, .55, 1.) * glow * facing * 60. / (d2 + 60.);
         // candles before the carved screen under the window
         float low = max(0., p.y - .4);
-        vec3 altar = vec3(1., .5, .17) * exp(-low * .34) * exp(-abs(p.x) * .1) * (end ? 1.5 : .55 * smoothstep(7., 23., -p.z));
-        night += stone * altar;
+        vec3 fire = altar * vec3(1., .5, .17) * exp(-low * .34) * exp(-abs(p.x) * .1) * (end ? 1.5 : .55 * smoothstep(7., 23., -p.z));
+        night += stone * fire;
         // around the glass the wall catches some of it
         if (end) night += stone * vec3(.6, .5, .95) * glow * .5 * exp(-abs(length(p.xy - vec2(0., ${f(rose.y)})) - ${f(rose.radius)}) * .55);
         vec3 light = ground ? windowLight(p, 2.4) * 11. : end ? vec3(0.) : windowLight(p, 5.) * max(0., n.z) * 1.4;
@@ -360,6 +367,96 @@ function swarm() {
   }
 }
 
+/** Alfred's candles: one for every limit, as tall as what is left of it. A thin iron cage shows the full height. */
+function candles() {
+  const group = new THREE.Group()
+  const tall = 3.5
+  const foot = 2.15
+  const iron = new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.5, metalness: 0.6, emissive: 0x2a1706 })
+  const line = new THREE.MeshBasicMaterial({ color: 0x7a4a1c })
+  const flameMaterial = new THREE.ShaderMaterial({
+    uniforms: { now: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec2 at; void main() { at = uv * 2. - 1.; vec4 p = modelViewMatrix * vec4(0., 0., 0., 1.); p.xy += position.xy; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `varying vec2 at; uniform float now;
+      void main() {
+        vec2 p = at * vec2(1., 1.) - vec2(0., -.12);
+        p.x += sin(now * 7. + p.y * 3.) * .025 * (p.y + .4);
+        float body = 1. - smoothstep(.0, .15, length(vec2(p.x * (1.7 + p.y * 3.4), p.y - .12) * vec2(1., .55)));
+        float halo = exp(-length(at) * 4.2) * .5 * (1. - smoothstep(.75, 1., length(at)));
+        gl_FragColor = vec4(vec3(1., .78, .42) * body * 2.4 + vec3(1., .46, .14) * halo, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  })
+  const wax = new THREE.ShaderMaterial({
+    uniforms: { height: { value: tall } },
+    vertexShader: `varying float y; varying vec3 n; void main() { y = (modelMatrix * vec4(position, 1.)).y; n = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `varying float y; varying vec3 n; uniform float height;
+      void main() {
+        // twelve marks, as on the candles of Alfred
+        float mark = abs(fract((y - ${f(foot)}) / ${f(tall / 12)} + .5) - .5) * ${f(tall / 12)};
+        float down = ${f(foot)} + height - y;
+        vec3 c = mix(vec3(.42, .3, .17), vec3(1.5, .82, .36), exp(-down * 1.5)) * (.5 + .5 * abs(normalize(n).z));
+        c *= mix(.35, 1., smoothstep(.012, .03, mark));
+        gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  })
+  let made = []
+  return {
+    group,
+    get list() {
+      return made
+    },
+    flame: flameMaterial,
+    show(windows) {
+      if (made.length !== windows.length) {
+        group.clear()
+        made = windows.map((_, i) => {
+          const one = new THREE.Group()
+          const side = i % 2 ? 1 : -1
+          one.position.set(side * (2.35 + floor(i / 2) * 1.15), 0, hall.wall + 1.5)
+          const stand = new THREE.Mesh(new THREE.LatheGeometry([[0.42, 0], [0.42, 0.06], [0.12, 0.2], [0.06, 0.5], [0.06, 1.0], [0.13, 1.08], [0.06, 1.16], [0.06, 1.95], [0.3, 2.08], [0.34, 2.15], [0, 2.15]].map(([x, y]) => new THREE.Vector2(x, y)), 16), iron)
+          one.add(stand)
+          for (const x of [-0.27, 0.27]) {
+            const rod = new THREE.Mesh(new THREE.BoxGeometry(0.022, tall, 0.022), line)
+            rod.position.set(x, foot + tall / 2, 0)
+            one.add(rod)
+          }
+          for (const y of [0.5, 1]) {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.014, 5, 24).rotateX(PI / 2), line)
+            ring.position.y = foot + tall * y
+            one.add(ring)
+          }
+          const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.18, 1, 14).translate(0, 0.5, 0), wax.clone())
+          candle.position.y = foot
+          const flame = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), flameMaterial)
+          flame.renderOrder = 4
+          flame.frustumCulled = false
+          one.add(candle, flame)
+          group.add(one)
+          return { x: one.position.x, z: one.position.z, foot, top: foot, tall, candle, flame }
+        })
+      }
+      made.forEach((one, i) => {
+        const left = clamp(windows[i].remaining / 100, 0, 1)
+        one.id = windows[i].id
+        one.top = foot + tall * left
+        one.candle.visible = one.flame.visible = left > 0.002
+        one.candle.scale.y = max(0.001, tall * left)
+        one.candle.material.uniforms.height.value = tall * left
+        one.flame.position.y = one.top + 0.17
+      })
+      // without limits the lights of the sacristan burn, with spent limits the screen is dark
+      shared.altar.value = windows.length ? 0.12 + 0.88 * Math.sqrt(min(...windows.map(({ remaining }) => clamp(remaining / 100, 0, 1)))) : 0.8
+    },
+  }
+}
+
 export function vigil(scene, inspect, describe) {
   const overlay = scene.querySelector("#choir")
   const canvas = document.createElement("canvas")
@@ -451,6 +548,8 @@ export function vigil(scene, inspect, describe) {
   view.add(rays)
   const flock = swarm()
   view.add(flock.mesh)
+  const lights = candles()
+  view.add(lights.group)
 
   const context = overlay.getContext("2d")
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -640,7 +739,7 @@ export function vigil(scene, inspect, describe) {
     const passed = last ? min(0.1, (now - last) / 1000) : 0
     last = now
     clock += passed
-    let moving = false
+    let moving = lights.list.length > 0
     const burning = []
     stands.forEach((place, i) => {
       const agent = state.agents[i]
@@ -686,6 +785,8 @@ export function vigil(scene, inspect, describe) {
       glow.needsUpdate = true
     }
     flock.now = clock
+    lights.flame.uniforms.now.value = reduced.matches ? 0 : clock
+    shared.day.value = daylight(new Date()) * 0.75
     const tone = renderer.toneMapping
     renderer.toneMapping = THREE.NoToneMapping
     renderer.setRenderTarget(small)
@@ -703,7 +804,7 @@ export function vigil(scene, inspect, describe) {
   /** What each voice prays for, over its head, and the petal under the pointer. */
   function names() {
     context.clearRect(0, 0, width, height)
-    if (hover?.sphere) return
+    if (hover?.sphere || hover?.candle) return
     const taken = []
     const size = clamp(height / 62, 12, 15)
     context.font = `${size}px ${getComputedStyle(document.body).fontFamily}`
@@ -745,6 +846,11 @@ export function vigil(scene, inspect, describe) {
       const tall = feet.y - head.y
       if (abs(x - feet.x) < tall * 0.17 && y < feet.y && y > head.y) return answer(feet.x, feet.y, tall + 12, { id: state.agents[i].id })
     }
+    for (const one of lights.list) {
+      const low = project(one.x, one.foot, one.z)
+      const high = project(one.x, one.foot + one.tall, one.z)
+      if (abs(x - low.x) < 14 && y < low.y + 10 && y > high.y - 14) return answer(high.x, high.y, 12, { candle: one.id })
+    }
     const middle = project(0, rose.y, hall.wall)
     const radius = middle.y - project(0, rose.y + rose.radius, hall.wall).y
     const far = hypot(x - middle.x, y - middle.y) / radius
@@ -759,7 +865,7 @@ export function vigil(scene, inspect, describe) {
     return best
   }
   function over(item) {
-    if (item?.id === hover?.id && item?.sphere === hover?.sphere) return
+    if (item?.id === hover?.id && item?.sphere === hover?.sphere && item?.candle === hover?.candle) return
     hover = item
     overlay.style.cursor = item ? "pointer" : ""
     describe(item, (500 * width) / height)
@@ -784,6 +890,7 @@ export function vigil(scene, inspect, describe) {
     state = next
     online = connected
     if (stands.length !== next.agents.length) stand()
+    lights.show(next.quota.windows)
     if (connected) send()
     wake()
   }

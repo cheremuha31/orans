@@ -26,9 +26,16 @@ Changed: the arch over the screen is closed with a wall, the organ and the choir
 
 Changed: cut out, put together, the stone made black.
 
-## `old-standard-*.woff2`: [OFL 1.1](OFL.txt)
+## `plates/`: public domain and CC0, one CC BY-SA 4.0
 
-Old Standard TT by The Old Standard Project Authors, from [Fontsource](https://fontsource.org/fonts/old-standard-tt).
+Seventeen works, one for each sphere of life: [the list with every source](../../docs/REFERENCES.md#the-spheres-of-life). `time.webp` and `time-small.webp` show a [photo of the Wells clock by DeFacto](https://commons.wikimedia.org/wiki/File:Wells_clock.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped. `hands.webp` is [Praying Hands](https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Praying_Hands,_1508_-_Google_Art_Project.jpg) by Albrecht Dürer, 1508.
+
+Changed: the paper around the prints is cut off, small squares are cut out ([plates.py](../../scripts/art/plates.py)).
+
+## Fonts: [OFL 1.1](OFL.txt)
+
+- `old-standard-*.woff2`: Old Standard TT by The Old Standard Project Authors, from [Fontsource](https://fontsource.org/fonts/old-standard-tt)
+- `unifraktur-cook.woff2`: [UnifrakturCook](https://unifraktur.sourceforge.net/cook.html), Copyright (c) 2010 j. 'mach' wust with Reserved Font Name UnifrakturCook, Copyright (c) 2009 Peter Wiegel
 
 ## Icons in `index.html`: MIT
 
