@@ -8,7 +8,7 @@
   "gpt-6.3-astra": {
     "name": "GPT-6.3 Astra",
     "maker": "OpenAI",
-    "part": "The interface: panels, settings, icons, the list of prayers. Reviewed the engine",
+    "part": "The interface: panels, settings, the list of prayers. Reviewed the engine",
     "coAuthor": "noreply@openai.com"
   },
   "gemini-helium": {

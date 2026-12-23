@@ -65,8 +65,8 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/providers/` | Antigravity CLI, Claude Code, Codex, OpenRouter and other servers with the OpenAI API, the simulation |
 | `browser/` | what replaces Node on the website |
 | `shared/` | the contract with the interface, and its browser client |
-| `web/cloister.js` | the cloister and the statues in 3D |
-| `web/assets/` | the scans, the photograph and the font, [with their sources](../web/assets/README.md) |
+| `web/nave.js` | the hall, the statues, the window and the flying words |
+| `web/assets/` | the scans, the photographs and the font, [with their sources](../web/assets/README.md) |
 | `web/lection.js` | the list of prayers |
 | `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild |
 

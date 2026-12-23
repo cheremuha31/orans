@@ -46,7 +46,7 @@ main.has-words:not(.quiet)::after {
 main.quiet::after { background: linear-gradient(to top, rgb(7 9 12 / .85), transparent 24%) }
 
 /* Without WebGL 2. */
-#scene.still { background: var(--bg) url("./assets/hall.webp") 42% 50% / cover; filter: brightness(.35) saturate(.4) }
+#scene.still { background: var(--bg) url("./assets/nave.webp") 50% 40% / cover; filter: brightness(.35) saturate(.4) }
 
 main.has-words:not(.quiet) #scene { --covered-right: .32 }
 
@@ -64,6 +64,14 @@ main.quiet #inscription#inscription { display: block; bottom: 5% }
 .quiet #reading { max-width: min(1000px, 92%); pointer-events: none }
 .quiet #reading:enabled #signature::after { content: none }
 
+#panel a { color: var(--gold) }
+
+/* Phosphor icons are filled. On a wide screen the words are enough. */
+svg.icon { fill: currentColor; stroke: none; width: 22px; height: 22px }
+@media (min-width: 1121px) { nav button:not(#focus) svg { display: none } }
+.petal { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #000 url("./assets/glass.webp") no-repeat; filter: brightness(1.25) }
+
+h1 img { height: 1em; border-radius: 50% }
 h1 { letter-spacing: -.01em }
 #title { letter-spacing: 0 }
 #toggle, .apply button { clip-path: none; border-radius: 2px }
@@ -206,7 +214,7 @@ header, footer, #notice {
 
 @media (max-width: 760px) {
   main #scene { top: 0; height: 100%; mask-image: none }
-  main.has-words:not(.quiet) #scene { --covered-right: 0; --covered-bottom: .4 }
+  main.has-words:not(.quiet) #scene { --covered-right: 0; --covered-bottom: .4; --covered-top: .07 }
   main.has-words:not(.quiet)::after {
     background: linear-gradient(to top, rgb(7 9 12 / .97) 38%, transparent 50%), linear-gradient(to bottom, rgb(7 9 12 / .82), transparent 15%);
   }

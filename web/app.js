@@ -1,8 +1,7 @@
 // AI-Model: gpt-6.3-astra
 import { api, connect } from "./client.js"
-import { vigil } from "./cloister.js"
+import { petalNumber, petalOf, vigil } from "./nave.js"
 import { lection } from "./lection.js"
-import { seals } from "./seals.js"
 import { settings, number, date } from "./settings.js"
 import { finishSignIn, intentionField, sourcePanel } from "./source.js"
 
@@ -38,6 +37,15 @@ const agent = (id) => state.agents.find((a) => a.id === id)
 const signature = (by) =>
   by.kind === "simulation" ? `Simulation (${by.effort}) / Sample by Claude Opus 5.6` : `${modelName(by)} / ${by.harness}`
 const modelName = (by) => (by.kind === "simulation" ? "Simulation" : by.name + (by.effort && ` (${by.effort})`))
+/** The medallion of a sphere, cut out of the picture of the window: the rose has a radius of 636 pixels there. */
+function petal(sphere) {
+  const { x, y } = petalOf(petalNumber(state.spheres, sphere))
+  const el = node("i", null, "petal")
+  const scale = 40 / 150
+  el.style.backgroundSize = `${1272 * scale}px`
+  el.style.backgroundPosition = `${20 - 636 * (1 + x) * scale}px ${20 - 636 * (1 - y) * scale}px`
+  return el
+}
 const plural = (n, label) => `${number(n)} ${label}${n === 1 ? "" : "s"}`
 const readWords = lection(
   $("lection"),
@@ -175,11 +183,7 @@ function open(page, data, returning = false) {
     body.append(info)
     const counts = state.spheres.map((s) => {
       const item = button(s.name.en, () => open("sphere", s.id))
-      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-      icon.setAttribute("viewBox", "-12 -12 24 24")
-      const path = document.createElementNS(icon.namespaceURI, "path")
-      path.setAttribute("d", seals[s.id])
-      icon.append(path)
+      const icon = petal(s.id)
       const count = node("small")
       item.prepend(icon)
       item.append(count)
@@ -323,6 +327,10 @@ function archive(body, sphere) {
   load()
 }
 async function credits(body) {
+  const pictures = node("p", "The statues are scans by the Cleveland Museum of Art. The hall is Lincoln Cathedral by David Iliff (CC BY-SA 3.0), the window is Notre-Dame de Paris by Krzysztof Mizera (CC BY-SA 4.0) and Jean-Pol Grandmont (CC BY 4.0), both changed. ")
+  const sources = node("a", "Sources")
+  sources.href = "https://github.com/cheremuha31/orans/blob/main/web/assets/README.md"
+  pictures.append(sources)
   body.append(
     node("h3", "Prayer voice"),
     node("p", signature(state.by)),
@@ -351,6 +359,7 @@ async function credits(body) {
         files
       )
     }
+    body.append(node("h3", "Pictures"), pictures)
   } catch (e) {
     body.append(node("p", e.message))
   }

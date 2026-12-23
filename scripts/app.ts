@@ -23,7 +23,7 @@ if (process.platform !== "linux") {
     "Name=Orans",
     "Comment=AI agents that pray for you",
     `Exec=${quote(process.execPath)} ${quote(join(root, "server/main.ts"))} --open`,
-    `Icon=${join(root, "web/seal.svg")}`,
+    `Icon=${join(root, "web/assets/mark.png")}`,
     "Terminal=false",
     "Categories=Utility;",
   ]
