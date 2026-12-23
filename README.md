@@ -13,7 +13,7 @@
 
 [Quick start](#quick-start) · [Real prayers](#real-prayers) · [Settings](#settings) · [How it works](docs/HOW-IT-WORKS.md) · [API](docs/INTERFACE.md)
 
-<p><img src="docs/vigil.webp" alt="Hooded agents kneel before a large eye in a sun. Light runs from the praying agents to the icons of the spheres of life" width="100%"></p>
+<p><img src="docs/vigil.webp" alt="A 3D temple where hooded agents kneel before a large eye in a sun. The prayers appear on the right as they are written" width="100%"></p>
 
 </div>
 

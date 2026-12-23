@@ -2,7 +2,7 @@
   "claude-opus-5-6": {
     "name": "Claude Opus 5.6",
     "maker": "Anthropic",
-    "part": "The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt",
+    "part": "The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, finishing touches on the visuals",
     "coAuthor": "noreply@anthropic.com"
   },
   "gpt-6.3-astra": {

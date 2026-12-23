@@ -48,6 +48,9 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/meter.ts` | what a prayer costs |
 | `server/providers/` | Antigravity CLI, and the simulation |
 | `shared/` | the contract with the interface, and its browser client |
-| `web/` | the monument |
+| `web/sanctum.js`, `web/procession.js` | the temple and the figures in 3D |
+| `web/lection.js` | the list of prayers |
+| `web/vigil.js` | the 2D scene for browsers without WebGL 2 |
+| `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild |
 
 `npm install`, then `npm run check` runs the types, the tests, the AI marks and a search for private data. To commit, turn on the hook that signs commits with their models: `git config core.hooksPath .githooks`.

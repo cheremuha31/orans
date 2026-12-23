@@ -8,7 +8,7 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
-| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt | 42 |
+| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, finishing touches on the visuals | 42 |
 | GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The monument: everything visual. Reviewed the engine | 17 |
 
 ## Prays while it runs
