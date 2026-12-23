@@ -2,6 +2,7 @@
   "name": "orans",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "A monument where AI agents pray for every sphere of one human's life, paced to the limits of a real AI subscription.",
   "type": "module",
   "engines": { "node": ">=24" },

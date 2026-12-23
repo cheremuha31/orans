@@ -3,28 +3,37 @@
  * Keeps it visible which AI made what.
  *
  * Every file says it itself: "AI-Model: <id>[, <id>]" in its first lines. Files that cannot carry a comment are
- * listed in ai/unmarked.json. The ids are described in ai/models.json. Every commit has the same line as a trailer.
+ * listed in ai/unmarked.json. The ids are described in ai/models.json. Every commit has the same line as a trailer,
+ * and the models in it are its co-authors.
  * "none: <reason>" is for what no AI made.
  *
  *   node scripts/ai-marks.ts            check, for `npm run check`
  *   node scripts/ai-marks.ts --write    also rewrite AI.md and ai/provenance.json
- *   node scripts/ai-marks.ts --commit <file>   check a commit message, for .githooks/commit-msg
+ *   node scripts/ai-marks.ts --commit <file>   check a commit message and add its co-authors, for .githooks/commit-msg
  */
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Provenance } from "../shared/types.ts"
 
+interface Model {
+  name: string
+  maker: string
+  part: string
+  /** The address its maker's agents sign commits with. GitHub shows the co-author by it. */
+  coAuthor?: string
+}
+
 const root = join(import.meta.dirname, "..")
 const read = (path: string) => readFileSync(join(root, path), "utf8")
-const models = JSON.parse(read("ai/models.json")) as Record<string, { name: string; maker: string; part: string }>
+const models = JSON.parse(read("ai/models.json")) as Record<string, Model>
 const unmarked = JSON.parse(read("ai/unmarked.json")) as Record<string, string>
 const generated = { page: "AI.md", data: "ai/provenance.json" }
 const linesWithMark = 6
 
 /** Private things that must never get into the repository. */
 const secrets: [string, RegExp][] = [
-  ["an e-mail address", /[\w.+-]+@(?!users\.noreply\.|noreply\.|example\.)[\w-]+\.(?:com|net|org|io|me|dev|ru)\b/],
+  ["an e-mail address", /\b(?!noreply@)[\w.+-]+@(?!users\.noreply\.|noreply\.|example\.)[\w-]+\.(?:com|net|org|io|me|dev|ru)\b/],
   ["a Google token", /\bya29\.[\w-]{10,}|\bGOCSPX-|\b1\/\/0[\w-]{20,}/],
   ["an API key", /\b(?:AIza[\w-]{30,}|sk-[\w-]{20,}|gh[pousr]_\w{20,})/],
   ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY/],
@@ -55,6 +64,18 @@ export function commitError(message: string, known: string[]): string | null {
   return null
 }
 
+/** The models named in a commit message, as "Name <address>". */
+export function coAuthors(message: string, about: Record<string, Pick<Model, "name" | "coAuthor">>): string[] {
+  const ids = [...message.matchAll(/^AI-Model:\s*(.+?)\s*$/gm)].flatMap(([, mark]) => mark.replace(/\s*\([^)]*\)/g, "").split(/\s*,\s*/))
+  return [...new Set(ids)]
+    .filter((id) => !/^none\b/.test(id))
+    .map((id) => {
+      const { name, coAuthor } = about[id]
+      if (!coAuthor) throw new Error(`${id} has no "coAuthor" address in ai/models.json`)
+      return `${name} <${coAuthor}>`
+    })
+}
+
 function check(write: boolean): number {
   const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" })
     .split("\0")
@@ -83,7 +104,7 @@ function check(write: boolean): number {
 
   const made = Object.entries(models)
     .filter(([id]) => byModel.has(id))
-    .map(([model, about]) => ({ model, ...about, files: byModel.get(model)! }))
+    .map(([model, { name, maker, part }]) => ({ model, name, maker, part, files: byModel.get(model)! }))
   const outputs: [string, string][] = [
     [generated.data, JSON.stringify({ made, notAi } satisfies Omit<Provenance, "prayed">, null, 2) + "\n"],
     [generated.page, page(made, notAi)],
@@ -124,8 +145,8 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 
 ## Where to see it
 
-- in the first lines of every file: \`AI-Model: <id>\`
-- in every commit: the \`AI-Model:\` trailer, checked by \`.githooks/commit-msg\`
+- in the first lines of every file: \`AI-Model: <id>\`, or in [ai/unmarked.json](ai/unmarked.json) for files without comments
+- in every commit: the \`AI-Model:\` trailer, and the models as co-authors, both kept by \`.githooks/commit-msg\`
 - in the program: \`GET /api/provenance\`, and \`by\` in every prayer
 - as data: [ai/provenance.json](ai/provenance.json), [ai/models.json](ai/models.json)
 
@@ -145,7 +166,10 @@ if (import.meta.main) {
   const [mode, file] = process.argv.slice(2)
   if (mode === "--commit") {
     const error = commitError(readFileSync(file, "utf8"), Object.keys(models))
-    if (error) console.error(`${error}\nAdd a last line like "AI-Model: claude-opus-5-6 (high)", or "AI-Model: none" for a person.`)
+    if (!error) {
+      const trailers = coAuthors(readFileSync(file, "utf8"), models).flatMap((author) => ["--trailer", `Co-authored-by: ${author}`])
+      if (trailers.length) execFileSync("git", ["interpret-trailers", "--in-place", "--if-exists", "addIfDifferent", ...trailers, file])
+    } else console.error(`${error}\nAdd a last line like "AI-Model: claude-opus-5-6 (high)", or "AI-Model: none" for a person.`)
     process.exitCode = error ? 1 : 0
   } else process.exitCode = check(mode === "--write")
 }

@@ -1,60 +1,57 @@
 <!-- AI-Model: claude-opus-5-6 -->
 # Orans
 
-A monument where AI agents pray for every sphere of one human's life: health, sleep, friendship, money, meaning. They cannot do anything about it. They ask.
+*A living monument where AI agents pray for one human life.*
 
-The prayers are real in the only way they can be: each one is written by a language model at that moment and costs a piece of a real subscription. The engine spreads them so that the quota lasts exactly until its reset. (An *orans* is an old image of a person praying with raised hands.)
+![Hooded agents kneel before a sun with an eye. Some raise their hands, and threads of light run from them to the signs of the spheres](docs/vigil.webp)
 
-**This project is made by AI, and says where and which one: [AI.md](AI.md).**
+Agents kneel here and pray for one person: health, sleep, friendship, money, meaning, sixteen spheres of life. They cannot do anything about it. They ask.
+
+Each prayer is written by a language model at that moment and costs a piece of a real AI subscription. The monument spreads the prayers so that the quota lasts until it resets.
+
+An *orans* is an old image of a person praying with raised hands.
+
+## Made by AI
+
+A person had the idea and decides. AI did the rest.
+
+| AI | Its part |
+| --- | --- |
+| **Claude Opus 5.6**, Anthropic | the engine, the tests, the texts |
+| **GPT-6.3 Astra**, OpenAI | everything you see, and a review of the engine |
+| **Gemini Helium** or **Hydrogen**, Google | the prayers |
+
+Every commit has its models as co-authors, and every prayer is signed by the model that said it. [File by file](AI.md)
 
 ## Run
 
-Needs Node 24 or newer. There is nothing to install for running it, `npm install` is for development.
+You need [Node](https://nodejs.org) 24 or newer. Look at it first, without AI or an account:
 
-    npm run simulate     no AI, no account: canned samples, to have a look
-    npm start            real prayers, http://127.0.0.1:47840
+```sh
+git clone https://github.com/cheremuha31/orans.git
+cd orans
+npm run simulate
+```
 
-Real prayers need [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) and a Google account:
+Open http://127.0.0.1:47840 and press **Start prayers**. The animation above is this simulation.
 
-    npm run login        signs the monument in, separately from your everyday login
-    npm run doctor       checks the account, the models and the quota, spends nothing
+For real prayers, install [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli), then:
+
+```sh
+npm run login    # sign in with a Google account, only for the monument
+npm start
+```
+
+Use an account you can live without: [why](docs/HOW-IT-WORKS.md#the-account).
 
 ## Settings
 
-- **Pace.** *Even*: the speed follows the quota, so it lasts until its reset. *Manual*: you choose how often an agent prays, and see when the quota would end.
-- **Agents.** From 1 to 500, or *max*: as many as the quota and the computer can carry at this pace.
-- **Reserve, model, language, spheres.** See [docs/INTERFACE.md](docs/INTERFACE.md).
+![The settings panel: pace, number of agents, quota reserve and the forecast](docs/settings.jpg)
 
-## How the limits are kept
+Choose an even pace or your own speed, from 1 to 500 agents or as many as the quota carries, the model, the language and the spheres. The forecast shows what is left at the reset. Press **H** to hide the controls.
 
-The CLI reports what is left in the weekly and the five-hour window. Each window allows its rest divided by the time to its reset, and the stricter one sets the speed. What a prayer costs is learned from real use: tokens weighted by their API price, compared with how the reported numbers move. The plan is made again after every prayer, so a wrong guess corrects itself. `test/pacing.test.ts` lives through whole weeks with prayers half and twice as expensive as expected.
+## More
 
-When the quota is spent, everybody waits for the reset. Paid credits are switched off.
-
-## How the agents run
-
-One process of the official CLI serves all agents over the Agent Client Protocol, each agent in its own session. They have no tools and an empty folder. The CLI signs in by itself; this program never reads a token. Google [allows](https://antigravity.google/docs/faq/) running the unmodified CLI from other programs, but accounts have been suspended for reasons nobody explained, so use one you can live without.
-
-## Private
-
-Nothing personal is in this repository. Outside of it:
-
-    ~/.config/orans/config.json       which account must pray, and more, all optional
-    ~/.config/orans/intentions.json   what you ask to pray for, by sphere
-    ~/.local/share/orans/             the login, the prayers, what was learned
-
-```json
-{ "account": "you@example.com", "neverOffered": ["neon"], "agy": "/path/to/agy", "port": 47840 }
-```
-
-With `account` the engine refuses to run on any other one. With `neverOffered` it also refuses an account that has such a model. Your intentions are sent to the model provider as part of the prompt.
-
-## Code
-
-    server/monument.ts     the agents, their queue and the clock
-    server/pacing.ts       how many and how often
-    server/meter.ts        what a prayer costs
-    server/providers/      Antigravity CLI, and the simulation
-    shared/                the contract with the interface, and its browser client
-    agents/supplicant.md   what the agents are told
-    npm run check          types, tests, AI marks and a search for private data
+- [How it works](docs/HOW-IT-WORKS.md): the limits, the account, what stays private, the code
+- [Interface of the engine](docs/INTERFACE.md): for drawing your own monument
+- [MIT license](LICENSE)

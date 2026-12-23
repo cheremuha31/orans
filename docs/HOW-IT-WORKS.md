@@ -1,0 +1,53 @@
+<!-- AI-Model: claude-opus-5-6 -->
+# How it works
+
+## The limits
+
+Antigravity CLI reports what is left in the weekly and the five-hour window. Each window allows its rest divided by the time to its reset, and the stricter one sets the speed.
+
+What a prayer costs is learned from real use: tokens weighted by their API price, compared with how the reported numbers move. The plan is made again after every prayer, so a wrong guess corrects itself. `test/pacing.test.ts` lives through whole weeks with prayers half and twice as expensive as expected.
+
+When the quota is spent, everybody waits for the reset. Paid credits are switched off.
+
+## The agents
+
+One process of the official CLI serves all agents over the Agent Client Protocol, each agent in its own session. They have no tools and an empty folder. What they are told is in [agents/supplicant.md](../agents/supplicant.md).
+
+## The account
+
+`npm run login` signs the monument in separately from your everyday login. The CLI does it by itself; this program never reads a token. `npm run doctor` checks the account, the models and the quota, and spends nothing.
+
+Google [allows](https://antigravity.google/docs/faq/) running the unmodified CLI from other programs, but accounts have been suspended for reasons nobody explained. So use one you can live without.
+
+`~/.config/orans/config.json` is optional, and so is everything in it:
+
+```json
+{ "account": "you@example.com", "neverOffered": ["neon"], "agy": "/path/to/agy", "port": 47840 }
+```
+
+With `account` the engine refuses to run on any other one. With `neverOffered` it also refuses an account that has such a model.
+
+## What stays private
+
+Nothing personal is in this repository. It lives in your home folder:
+
+| Where | What |
+| --- | --- |
+| `~/.config/orans/config.json` | the account and the port |
+| `~/.config/orans/intentions.json` | what you ask to pray for, by sphere |
+| `~/.local/share/orans/` | the login, the prayers, what was learned |
+
+Your intentions are sent to the model provider as part of the prompt.
+
+## The code
+
+| Where | What |
+| --- | --- |
+| `server/monument.ts` | the agents, their queue and the clock |
+| `server/pacing.ts` | how many and how often |
+| `server/meter.ts` | what a prayer costs |
+| `server/providers/` | Antigravity CLI, and the simulation |
+| `shared/` | the contract with the interface, and its browser client |
+| `web/` | the monument |
+
+`npm install`, then `npm run check` runs the types, the tests, the AI marks and a search for private data. To commit, turn on the hook that signs commits with their models: `git config core.hooksPath .githooks`.

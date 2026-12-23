@@ -98,7 +98,7 @@ It must be visible everywhere, so:
 - `GET /api/provenance` tells who made the project (`made`, with files) and who prayed (`prayed`, with counts)
 - `by.kind: "simulation"` must look different from a real prayer
 - every new file needs `AI-Model: <id>` in its first six lines, for example `// AI-Model: gpt-6.3-astra`, or an entry in `ai/unmarked.json` if it has no comments. Several models: `a, b`. New models go to `ai/models.json`. Assets not made by AI: `"none: <author, license>"`
-- a commit ends with `AI-Model: <id>`, a hook checks it
+- a commit ends with `AI-Model: <id>`, one line for each model that worked on it, reviewers too. A hook checks it and adds the models as co-authors (turn it on in a new clone: `git config core.hooksPath .githooks`)
 - `npm run marks` rewrites `AI.md`, `npm run check` tests everything
 
 ## Private
