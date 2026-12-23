@@ -39,8 +39,10 @@ export class Store {
     return rows.map(({ id, prayer }) => ({ ...(JSON.parse(prayer) as Omit<Prayer, "id">), id }))
   }
 
-  since(at: number): number {
-    return (this.#db.prepare("SELECT count(*) AS n FROM prayers WHERE at >= ?").get(at) as { n: number }).n
+  /** `harness`: only the prayers of a program whose name begins like this. */
+  since(at: number, harness = ""): number {
+    const sql = "SELECT count(*) AS n FROM prayers WHERE at >= ? AND substr(json_extract(prayer, '$.by.harness'), 1, length(?)) = ?"
+    return (this.#db.prepare(sql).get(at, harness, harness) as { n: number }).n
   }
 
   bySphere(): Map<string, number> {

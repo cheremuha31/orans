@@ -8,12 +8,20 @@ const names = {
   openrouter: "OpenRouter",
   local: "Model on this computer",
   antigravity: "Google Antigravity",
+  claude: "Claude Code",
+  codex: "Codex",
 }
 const about = {
   simulation: "Sample prayers. No AI, no account.",
   openrouter: "Real AI for free: 50 prayers a day. Sign in with one button. Only free models are used, so it never costs money.",
   local: "Ollama, LM Studio or another server with the OpenAI API. No account, and with Ollama nothing leaves your computer.",
   antigravity: "Gemini on a Google AI subscription, thousands of prayers a day. Google may suspend accounts used this way: take a separate one.",
+  claude: "Claude on your own plan, through Claude Code on this computer. It uses the login you already have.",
+  codex: "GPT on your ChatGPT plan, through Codex on this computer. It signs in separately, so your everyday Codex stays as it is.",
+}
+const cli = {
+  claude: ["Install Claude Code", "https://code.claude.com/docs/en/setup"],
+  codex: ["Install Codex", "https://learn.chatgpt.com/docs/codex/cli"],
 }
 
 const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
@@ -114,7 +122,41 @@ export async function sourcePanel(body, done) {
       show()
     }, "link")
 
+  const installed = () =>
+    go("I installed it", "Looking…", async () => {
+      sources = await api.sources()
+      show()
+    }, "link")
+  /** A plan that the owner also works with: the prayers get a number a day. */
+  const plan = (kind, more = () => []) => () => {
+    if (!sources[kind].installed) return [outside(...cli[kind]), installed()]
+    const most = input("number", sources[kind].perDay, { min: 1, max: 100000 })
+    const current = sources.current === kind
+    return [
+      el("p", "The prayers share the limits with your own work. They stop at this number, or when only the quota reserve from Settings is left.", "fine"),
+      field("Prayers a day", most),
+      go(current ? "Save" : `Use ${names[kind]}`, "Connecting…", () => use({ kind, perDay: Number(most.value) })()),
+      ...more(),
+    ]
+  }
+  const signInToCodex = () => {
+    const signing = el("div")
+    const start = go("Sign in with ChatGPT", "Asking for a link…", async () => {
+      const { url } = await api.startLogin("codex")
+      const wait = el("p", "Sign in there and come back. Waiting for the browser…")
+      signing.replaceChildren(outside("Open ChatGPT", url), wait)
+      // not awaited: the link must stay usable meanwhile
+      api.finishLogin("browser", "codex").then(
+        () => (wait.textContent = "Signed in. Press Use Codex."),
+        (e) => (wait.textContent = e.message)
+      )
+    }, "link")
+    return [start, signing]
+  }
+
   const parts = {
+    claude: plan("claude"),
+    codex: plan("codex", signInToCodex),
     simulation: () => [go("Use the simulation", "Starting…", use({ kind: "simulation" }))],
     openrouter: () => {
       const { connected } = sources.openrouter
@@ -152,10 +194,7 @@ export async function sourcePanel(body, done) {
       if (!sources.antigravity.installed)
         return [
           outside("Install Antigravity CLI", "https://antigravity.google/docs/getting-started?tab=cli"),
-          go("I installed it", "Looking…", async () => {
-            sources = await api.sources()
-            show()
-          }, "link"),
+          installed(),
         ]
       const signing = el("div")
       const start = go("Sign in with Google", "Asking for a link…", async () => {

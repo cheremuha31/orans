@@ -15,7 +15,7 @@ function build(t: TestContext, behaviour: object = {}, config: object = {}) {
   mkdirSync(join(data, "agy-home"), { recursive: true })
   writeFileSync(join(data, "agy-home/fake.json"), JSON.stringify(behaviour))
   const agy = join(import.meta.dirname, "fake-agy.ts")
-  const provider = new Antigravity({ account: "monk@example.com", agy, neverOffered: ["neon"], port: 0, ...config })
+  const provider = new Antigravity({ account: "monk@example.com", agy, claude: "claude", codex: "codex", neverOffered: ["neon"], port: 0, ...config })
   t.after(() => provider.close())
   const pray = (agent: number, model = "gemini-helium-low", intention: string | null = null) => {
     const heard = { text: "", thought: "" }

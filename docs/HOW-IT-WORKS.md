@@ -9,6 +9,8 @@ What a prayer costs is learned from real use: tokens weighted by their API price
 
 OpenRouter counts requests, so there a prayer costs one request of the daily limit and nothing has to be learned. A model on your own computer has the daily limit you set.
 
+Claude Code and Codex report their windows without spending anything, but your own work moves the same numbers, so nothing can be learned from them. There the prayers have a number a day, and the windows only stop them at the reserve.
+
 When the quota is spent, everybody waits for the reset. Paid credits are switched off.
 
 ## Who prays
@@ -21,11 +23,15 @@ When the quota is spent, everybody waits for the reset. Paid credits are switche
 
 With Antigravity one process of the official CLI serves all agents over the Agent Client Protocol, each agent in its own session. They have no tools and an empty folder. What they are told is in [agents/supplicant.md](../agents/supplicant.md).
 
+With Claude Code each prayer is one run of `claude -p` without tools, settings or a saved session. With Codex one `codex app-server` serves all agents, each prayer in a new conversation that is not saved. In both an agent is reminded of its last pleas instead of keeping a history.
+
 ## The account
 
 **Sign in with Google** in the interface, or `npm run login`, signs the monument in separately from your everyday login. The CLI does it by itself; this program never reads a token. `npm run doctor` checks the account, the models and the quota, and spends nothing.
 
 Google [allows](https://antigravity.google/docs/faq/) running the unmodified CLI from other programs, but accounts have been suspended for reasons nobody explained. So use one you can live without.
+
+Claude Code prays with the login it already has. Codex has a separate one in `~/.local/share/orans/codex-home`: from your everyday home it would add your `AGENTS.md` to every prayer.
 
 `~/.config/orans/config.json` is optional, and so is everything in it:
 
@@ -56,7 +62,7 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/pacing.ts` | how many and how often |
 | `server/meter.ts` | what a prayer costs |
 | `server/house.ts` | who prays, and the change from one to another |
-| `server/providers/` | Antigravity CLI, OpenRouter and other servers with the OpenAI API, the simulation |
+| `server/providers/` | Antigravity CLI, Claude Code, Codex, OpenRouter and other servers with the OpenAI API, the simulation |
 | `browser/` | what replaces Node on the website |
 | `shared/` | the contract with the interface, and its browser client |
 | `web/sanctum.js`, `web/procession.js` | the temple and the figures in 3D |

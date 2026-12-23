@@ -10,6 +10,9 @@ export interface Measure {
   secondsPerPrayer: number
 }
 
+/** Percent that may still be spent. */
+export const spendable = ({ remaining, allowance }: QuotaWindow, reserve: number) => Math.max(0, remaining - (allowance ? 0 : reserve))
+
 /** `atOnce` prayers running all the time, but an agent prays one at a time. */
 function computerRate(agents: number, atOnce: number, seconds: number): number {
   return (Math.min(agents, atOnce) * 3600) / seconds
@@ -24,7 +27,7 @@ function computerRate(agents: number, atOnce: number, seconds: number): number {
  */
 export function makePlan(settings: Settings, windows: QuotaWindow[], measure: Measure, capacity: { agents: number; atOnce: number }, now: number): Plan {
   const { cost, secondsPerPrayer } = measure
-  const left = (window: QuotaWindow) => Math.max(0, window.remaining - settings.reserve)
+  const left = (window: QuotaWindow) => spendable(window, settings.reserve)
   // the last minute before a reset would divide by almost nothing
   const hoursTo = (window: QuotaWindow) => Math.max(1 / 60, (window.resetAt - now) / hour)
 
@@ -53,7 +56,7 @@ export function makePlan(settings: Settings, windows: QuotaWindow[], measure: Me
     const spends = rate * cost[window.id]
     const end = left(window) / spends
     if (rate > 0 && end < hoursTo(window) * 0.999) runsOutAt = Math.min(runsOutAt ?? Infinity, now + end * hour)
-    leftAtReset[window.id] = Math.max(settings.reserve, window.remaining - spends * hoursTo(window))
+    leftAtReset[window.id] = window.remaining - Math.min(left(window), spends * hoursTo(window))
   }
 
   return {

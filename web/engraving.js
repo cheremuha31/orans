@@ -71,6 +71,7 @@ export function pen(c) {
 
 // A seal for each life sphere. Also used in the index of spheres.
 export const seals = {
+  caller: "M-7 5Q-5 3-5-2Q-5-8 0-8Q5-8 5-2Q5 3 7 5ZM-2 8H2M0-8V-10",
   health: "M-2-9H2V-2H9V2H2V9H-2V2H-9V-2H-2Z",
   sleep: "M3-9A9 9 0 1 0 9 5A9 9 0 0 1 3-9Z M5-4V1 M2.5-1.5H7.5",
   mind: "M0 9Q-10-1 0-9Q10-1 0 9ZM0 9Q-10 8-10-3L-5 0M0 9Q10 8 10-3L5 0",

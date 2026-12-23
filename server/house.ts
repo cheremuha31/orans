@@ -1,5 +1,5 @@
 // AI-Model: claude-opus-5-6
-import type { OransEvent, Plan, Prayer, Provenance, Settings, SourceChange, SourceKind, Sources, State } from "../shared/types.ts"
+import type { OransEvent, Plan, PlanKind, Prayer, Provenance, Settings, SourceChange, SourceKind, Sources, State } from "../shared/types.ts"
 import type { Intentions } from "./intentions.ts"
 import { Monument, type SphereText } from "./monument.ts"
 import type { Provider } from "./providers/provider.ts"
@@ -17,6 +17,8 @@ export interface SourceConfig {
   localUrl?: string
   localKey?: string
   localPerDay?: number
+  /** For the plans that the owner also works with. */
+  planPerDay?: Partial<Record<PlanKind, number>>
 }
 
 /** What differs between a computer with Node and a browser tab. */
@@ -32,16 +34,22 @@ export interface Platform {
   provenance: (store: Shelf) => Provenance
   /** Changes of the usual settings, for a source that is used for the first time. */
   firstSettings?: (kind: SourceKind) => Partial<Settings>
-  /** Antigravity CLI. */
-  installed?: () => boolean
+  /** The CLI of this source. */
+  installed?: (kind: SourceKind) => boolean
 }
 
+/** Prayers a day from a plan that the owner also works with. */
+export const defaultPlanPerDay = 50
+const isPlan = (kind: SourceKind): kind is PlanKind => kind === "claude" || kind === "codex"
 const defaultLocal = { url: "http://localhost:11434/v1", perDay: 2000 }
 const firstModel: Record<SourceKind, string[]> = {
   simulation: ["simulation-low"],
   antigravity: ["gemini-helium-low"],
   openrouter: ["~z-ai/glm-latest:free", "google/gemma-4-31b-it:free", "openrouter/free"],
   local: [],
+  // cheap ones: the owner needs the plan for work. Haiku costs less, but writes much worse in Russian
+  claude: ["claude-sonnet-5-6-low"],
+  codex: ["gpt-6-luna-low", "gpt-5.6-luna-low"],
 }
 
 /** Keeps one monument, and rebuilds it when the owner chooses who prays. */
@@ -112,13 +120,17 @@ export class House {
   }
 
   sources(): Sources {
-    const { kind, openrouterKey, localUrl, localKey, localPerDay } = this.#config
+    const { kind, openrouterKey, localUrl, localKey, localPerDay, planPerDay } = this.#config
+    const installed = (one: SourceKind) => this.#platform.installed?.(one) ?? false
+    const plan = (one: PlanKind) => ({ installed: installed(one), perDay: planPerDay?.[one] ?? defaultPlanPerDay })
     return {
       current: kind,
       options: this.#platform.options,
       openrouter: { connected: Boolean(openrouterKey) },
       local: { url: localUrl ?? defaultLocal.url, hasKey: Boolean(localKey), perDay: localPerDay ?? defaultLocal.perDay },
-      antigravity: { installed: this.#platform.installed?.() ?? false },
+      antigravity: { installed: installed("antigravity") },
+      claude: plan("claude"),
+      codex: plan("codex"),
     }
   }
 
@@ -176,6 +188,10 @@ export class House {
     if (!this.#platform.options.includes(kind as SourceKind)) throw new SettingsError(`kind: one of ${this.#platform.options.join(", ")}`)
     const next: SourceConfig = { ...this.#config, kind: kind as SourceKind }
     if (key !== undefined && (typeof key !== "string" || !/^[\x21-\x7e]{0,500}$/.test(key))) throw new SettingsError("key: one line of text")
+    if (perDay !== undefined && !(Number.isInteger(perDay) && (perDay as number) >= 1 && (perDay as number) <= 100_000)) {
+      throw new SettingsError("Prayers a day: a whole number from 1 to 100000")
+    }
+    if (isPlan(next.kind) && perDay !== undefined) next.planPerDay = { ...next.planPerDay, [next.kind]: perDay as number }
     if (next.kind === "openrouter") {
       if (key) next.openrouterKey = key as string
       if (!next.openrouterKey) throw new SettingsError("Sign in to OpenRouter first")
@@ -190,10 +206,7 @@ export class House {
         next.localUrl = url as string
       }
       next.localUrl ??= defaultLocal.url
-      if (perDay !== undefined) {
-        if (!Number.isInteger(perDay) || (perDay as number) < 1 || (perDay as number) > 100_000) throw new SettingsError("Prayers a day: a whole number from 1 to 100000")
-        next.localPerDay = perDay as number
-      }
+      if (perDay !== undefined) next.localPerDay = perDay as number
       next.localPerDay ??= defaultLocal.perDay
     }
     return next
@@ -204,7 +217,9 @@ export class House {
     const defaults = {
       ...defaultSettings(model ?? firstModel[kind].at(-1) ?? "", spheres.map(({ id }) => id)),
       // so few requests a day look like nothing at the even pace: rather an hour or two of prayers, then rest
-      ...(kind === "openrouter" ? { pace: "manual" as const, agents: 16, speed: 1.5 } : {}),
+      ...(kind === "openrouter" || isPlan(kind) ? { pace: "manual" as const, agents: 16, speed: 1.5 } : {}),
+      // what the owner needs for work
+      ...(isPlan(kind) ? { reserve: 20 } : {}),
       ...firstSettings?.(kind),
     }
     // the first look at the new source has the language and the spheres of the old one

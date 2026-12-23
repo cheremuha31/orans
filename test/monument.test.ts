@@ -248,3 +248,17 @@ test("max agents: when the quota is spent they wait for the reset together", asy
   monument.change({ language: "en" })
   assert.equal(mirror().agents.length, before)
 })
+
+test("a sphere that is new in this version is prayed for, one that was turned off stays off", (t) => {
+  const { provider, store, intentions } = build(t)
+  const texts = (ids: string[]) => ids.map((id) => ({ id, name: { en: id, ru: id }, about: id }))
+  const chosen = (ids: string[]) =>
+    new Monument({ provider, store, intentions, spheres: texts(ids), defaults: defaultSettings("simulation-low", ids) }).state().settings.spheres
+  // settings from before the list of known spheres
+  store.setNote("settings", { spheres: ["love", "home"] })
+  store.setNote("spheres", null)
+  assert.deepEqual(chosen(["caller", "love", "home", "time"]), ["caller", "love", "home"])
+  store.setNote("settings", { spheres: ["home"] })
+  assert.deepEqual(chosen(["caller", "love", "home", "time"]), ["home"])
+  assert.deepEqual(chosen(["caller", "love", "sea", "home", "time"]), ["sea", "home"])
+})

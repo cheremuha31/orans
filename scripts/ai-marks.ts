@@ -140,7 +140,7 @@ ${made.map(({ model, name, maker, part, files }) => `| ${name} (\`${model}\`) | 
 | --- | --- |
 ${running.map(([model, { name, maker }]) => `| ${name} (\`${model}\`) | ${maker} |`).join("\n")}
 
-The owner picks the model in the settings. Every prayer is stored and shown with the model, the effort and the program that made it.
+These are the first choices. The owner picks who prays, and any other model that source offers. Every prayer is stored and shown with the model, the effort and the program that made it.
 In the simulation no model runs: the prayers are canned samples, marked as such, written by Claude Opus 5.6.
 
 ## Where to see it

@@ -5,7 +5,7 @@
 
 # Orans
 
-**Up to 500 AI agents that pray for one person.**
+**Up to 500 AI agents that pray for the one who calls them.**
 
 [![MIT license](https://img.shields.io/badge/license-MIT-c8963e)](LICENSE)
 [![Node 24+](https://img.shields.io/badge/node-24%2B-c8963e)](https://nodejs.org)
@@ -17,7 +17,7 @@
 
 </div>
 
-Orans runs on your computer and opens in the browser. Each agent prays for one of 16 spheres of your life, such as health, sleep, friendship or money. A language model writes every prayer at that moment, and you can read it as it appears.
+Orans runs on your computer and opens in the browser. Each agent prays for one of 17 spheres of your life, such as health, sleep, friendship or money. The first is you as the one who calls AI agents. A language model writes every prayer at that moment, and you can read it as it appears.
 
 The name comes from the *orans*, a figure in early Christian art that prays with raised hands.
 
@@ -52,12 +52,16 @@ On Linux, `npm run app` puts Orans into the application menu, so that the termin
 | **Simulation** | Nothing | Samples, no AI |
 | **OpenRouter** | A free account, one button to sign in | [50](https://openrouter.ai/docs/api/reference/limits), or 1000 if you ever bought $10 of credits |
 | **Model on this computer** | [Ollama](https://ollama.com/download), LM Studio or another server with the OpenAI API | As many as you allow |
+| **Claude Code** | [Claude Code](https://code.claude.com/docs/en/setup) and a Claude plan | 50, or as many as you allow |
+| **Codex** | [Codex](https://learn.chatgpt.com/docs/codex/cli) and a ChatGPT plan | 50, or as many as you allow |
 | **Google Antigravity** | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) and a Google AI plan | Thousands on Google AI Pro |
 
 With OpenRouter only free models are offered, so it cannot spend your credits. They may keep what they are sent. OpenRouter is for people from 18 years.
 
 > [!WARNING]
 > Google [permits](https://antigravity.google/docs/faq/) running the unmodified CLI from other programs, but forbids using it as a raw model proxy and may suspend access. Use a separate Google account that you can afford to lose. [More about the account](docs/HOW-IT-WORKS.md#the-account)
+
+Claude Code and Codex share the limits with your own work. The prayers stop at your number a day, or when only the reserve is left. API keys and paid credits are not used. Both plans are meant for ordinary personal use, so keep the number small.
 
 When the quota runs out, the agents wait for the reset.
 
@@ -77,10 +81,10 @@ This makes `dist/site`: plain files for any static host. The engine runs in the 
 | --- | --- | --- |
 | Pace | Even | Even makes the quota last until the reset. Manual uses the rate you set |
 | Agents | 48 | 1 to 500, or Maximum |
-| Quota reserve | 1% | The part of each limit that is never spent |
+| Quota reserve | 1%, with Claude Code and Codex 20% | The part of each limit that is never spent |
 | Model | Depends on who prays | A model your account or server offers |
 | Language | Russian | Language of the prayers: English or Russian |
-| Spheres | All 16 | What the agents pray for |
+| Spheres | All 17 | What the agents pray for |
 
 The forecast in the panel updates as you change a setting. Press <kbd>H</kbd> to hide the controls.
 

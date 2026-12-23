@@ -92,12 +92,12 @@ The quota is one cake: agents × speed = what it allows. `api.plan(change)`, or 
 
 ## Source
 
-Who prays. `state.source` is `simulation`, `openrouter`, `local` or `antigravity`. A change sends a new `state` event.
+Who prays. `state.source` is `simulation`, `openrouter`, `local`, `antigravity`, `claude` or `codex`. A change sends a new `state` event.
 
 - `GET /api/source`: the current one, the ones that work here and what is connected. Keys are never sent back
-- `PUT /api/source` `{ "kind": "openrouter", "key": "..." }`: tries it, then changes. `local` also takes `url` and `perDay`. On `400` the old one stays
+- `PUT /api/source` `{ "kind": "openrouter", "key": "..." }`: tries it, then changes. `local` also takes `url` and `perDay`, `claude` and `codex` take `perDay`. On `400` the old one stays
 - `DELETE /api/source` `{ "kind": "openrouter" }`: forgets the key
-- `POST /api/login` `{}`: starts the sign-in of Antigravity CLI and answers with the `url` to open. The same with `{ "code": "..." }` finishes it
+- `POST /api/login` `{ "kind": "antigravity" }`: starts the sign-in of Antigravity CLI or `codex` and answers with the `url` to open. The same with `"code": "..."` finishes it. Codex needs no code: with any text the answer comes when the browser is done
 - `POST /api/quit` `{}`: stops the program
 
 ## Which AI

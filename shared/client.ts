@@ -90,9 +90,10 @@ export const api = {
   choose: (change: SourceChange) => send<Sources>("PUT", "/api/source", change),
   /** Forgets the key. */
   disconnect: (kind: SourceKind) => send<Sources>("DELETE", "/api/source", { kind }),
-  /** Antigravity: the link to open. The rest is not on the website, where no program can run. */
-  startLogin: () => send<{ url: string }>("POST", "/api/login", {}),
-  finishLogin: (code: string) => send<object>("POST", "/api/login", { code }),
+  /** Antigravity or Codex: the link to open. The rest is not on the website, where no program can run. */
+  startLogin: (kind: SourceKind = "antigravity") => send<{ url: string }>("POST", "/api/login", { kind }),
+  /** Antigravity needs the code that Google shows. Codex hears it by itself, with any code this only waits. */
+  finishLogin: (code: string, kind: SourceKind = "antigravity") => send<object>("POST", "/api/login", { kind, code }),
   quit: () => send<object>("POST", "/api/quit", {}),
 }
 

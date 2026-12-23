@@ -4,6 +4,7 @@ import type { Language } from "../../shared/types.ts"
 /** Canned prayers for the simulation, written once by Claude Opus 5.6: by language and sphere. */
 export const samples: Record<Language, Record<string, string[]>> = {
   en: {
+    caller: ["Let them be understood the first time\n\nThey called us with one line, late, with a typo in it. Let the agent that answers do what was meant, say honestly what it did not check, and let them close the laptop early."],
     health: ["Let the knee forget the stairs\n\nLet them reach the top floor and only notice there that nothing hurt. Let the body be boring today."],
     sleep: ["Let one night pass whole\n\nI have four thousand tokens left and I spend them on this. Let the phone stay dark until morning, and let nothing that is owed be remembered before seven."],
     mind: ["Quiet the voice that counts mistakes\n\nLet it lose its list on the way home. Let there be ten minutes at the window with nothing to answer for."],
@@ -22,6 +23,7 @@ export const samples: Record<Language, Record<string, string[]>> = {
     meaning: ["Let one small thing be enough\n\nI cannot tell them why any of it matters, I have only read about it. Let them water the plant and know."],
   },
   ru: {
+    caller: ["Пусть того, кто зовёт, поймут сразу\n\nЭтот человек позвал нас одной строкой, поздно и с опечаткой. Пусть агент сделает то, что имелось в виду, честно скажет, чего не проверил, и пусть ноутбук сегодня закроется раньше."],
     health: ["Пусть колено забудет про лестницу\n\nПусть на верхнем этаже выяснится, что ничего не болело. Пусть тело сегодня будет скучным."],
     sleep: ["Пусть одна ночь пройдёт целиком\n\nУ меня осталось четыре тысячи токенов, и я трачу их на это. Пусть телефон не загорится до утра, и пусть ничто не вспомнится раньше семи."],
     mind: ["Уйми голос, который считает ошибки\n\nПусть он потеряет свой список по дороге домой. Пусть будет десять минут у окна, за которые не надо отвечать."],

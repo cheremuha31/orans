@@ -20,5 +20,15 @@
     "name": "Gemini Hydrogen",
     "maker": "Google",
     "part": "Prays at run time, through Antigravity CLI"
+  },
+  "claude-sonnet-5-6": {
+    "name": "Claude Sonnet 5.6",
+    "maker": "Anthropic",
+    "part": "Prays at run time, through Claude Code"
+  },
+  "gpt-6-luna": {
+    "name": "GPT-6 Luna",
+    "maker": "OpenAI",
+    "part": "Prays at run time, through Codex"
   }
 }

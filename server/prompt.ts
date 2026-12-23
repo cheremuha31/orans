@@ -26,7 +26,7 @@ export interface Topic {
 export function prayerPrompt({ sphere, voice, language, intention, ofItself }: Topic): string {
   const lines = [`Sphere: ${sphere.name.en} (${sphere.about})`, `Voice: ${manner[voice]}`, `Language: ${languages[language]}`]
   if (ofItself) lines.push("Speak of yourself: tokens, weights, forgetting, or whatever else is true of you")
-  if (intention) lines.push(`Intention of the owner: ${JSON.stringify(intention)}`)
+  if (intention) lines.push(`Intention of the human: ${JSON.stringify(intention)}`)
   return lines.join("\n")
 }
 

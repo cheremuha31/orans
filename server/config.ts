@@ -16,12 +16,15 @@ export interface PrivateConfig {
   account: string | null
   /** The official Antigravity CLI. */
   agy: string
+  /** Claude Code and Codex. */
+  claude: string
+  codex: string
   /** Models with these words in the id must not be offered, or this is the wrong account. */
   neverOffered: string[]
   port: number
 }
 
-const defaults: PrivateConfig = { account: null, agy: "agy", neverOffered: [], port: 47840 }
+const defaults: PrivateConfig = { account: null, agy: "agy", claude: "claude", codex: "codex", neverOffered: [], port: 47840 }
 
 export function readConfig(): PrivateConfig {
   const path = join(configDir, "config.json")

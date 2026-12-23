@@ -31,6 +31,8 @@ export const timedOut = 2
 /** A client of the Agent Client Protocol: JSON-RPC lines over the pipes of one process. */
 export class AcpConnection {
   onUpdate: (session: string, update: Record<string, unknown>) => void = () => {}
+  /** Everything else that is told without a question, for servers that speak alike. */
+  onNotice: (method: string, params: unknown) => void = () => {}
   onExit: () => void = () => {}
   #child: ChildProcess
   #waiting = new Map<number, Waiting>()
@@ -95,7 +97,7 @@ export class AcpConnection {
       return
     }
     if (message.method) {
-      if (message.id === undefined) return
+      if (message.id === undefined) return this.onNotice(message.method, message.params)
       // the agents have no tools, so nothing they ask for is allowed
       if (message.method === "session/request_permission") this.#send({ id: message.id, result: { outcome: { outcome: "cancelled" } } })
       else this.#send({ id: message.id, error: { code: -32601, message: "not supported" } })

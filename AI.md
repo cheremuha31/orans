@@ -8,7 +8,7 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
-| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, finishing touches on the visuals | 56 |
+| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, finishing touches on the visuals | 61 |
 | GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The monument: everything visual. Reviewed the engine | 17 |
 
 ## Prays while it runs
@@ -17,8 +17,10 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 | --- | --- |
 | Gemini Helium (`gemini-helium`) | Google |
 | Gemini Hydrogen (`gemini-4-hydrogen`) | Google |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`) | Anthropic |
+| GPT-6 Luna (`gpt-6-luna`) | OpenAI |
 
-The owner picks the model in the settings. Every prayer is stored and shown with the model, the effort and the program that made it.
+These are the first choices. The owner picks who prays, and any other model that source offers. Every prayer is stored and shown with the model, the effort and the program that made it.
 In the simulation no model runs: the prayers are canned samples, marked as such, written by Claude Opus 5.6.
 
 ## Where to see it
@@ -64,8 +66,11 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `server/provenance.ts`
 - `server/providers/acp.ts`
 - `server/providers/antigravity.ts`
+- `server/providers/claude.ts`
+- `server/providers/codex.ts`
 - `server/providers/login.ts`
 - `server/providers/openai.ts`
+- `server/providers/plan.ts`
 - `server/providers/provider.ts`
 - `server/providers/samples.ts`
 - `server/providers/simulation.ts`
@@ -75,10 +80,12 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `shared/types.ts`
 - `test/acp.test.ts`
 - `test/fake-agy.ts`
+- `test/fake-plans.ts`
 - `test/house.test.ts`
 - `test/http.test.ts`
 - `test/monument.test.ts`
 - `test/pacing.test.ts`
+- `test/plans.test.ts`
 - `test/sanctum.test.ts`
 - `test/text.test.ts`
 - `tsconfig.json`

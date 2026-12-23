@@ -149,3 +149,13 @@ test("the meter: one prayer that costs ten times more changes the plan a little,
   const cheap = (600 * 1.5 + 90 * 7.5) / 1e6
   assert.ok(Math.abs(meter.measure(model).cost["gemini-weekly"] / (cheap * 1.66) - 1) < 0.15)
 })
+
+test("a limit that the owner set for the prayers is used up, while the plan keeps its reserve", () => {
+  const daily = { id: "daily", name: "", remaining: 100, resetAt: now + 10 * hour, perPrayer: 2, allowance: true }
+  const week = { id: "week", name: "", remaining: 60, resetAt: now + 100 * hour, perPrayer: 0 }
+  const plan = (left: number) =>
+    makePlan(settings({ reserve: 20 }), [daily, { ...week, remaining: left }], { cost: { daily: 2, week: 0 }, secondsPerPrayer: 5 }, { agents: 500, atOnce: 3 }, now)
+  assert.equal(Math.round(plan(60).prayersPerHour), 5, "50 prayers in 10 hours")
+  assert.deepEqual([Math.round(plan(60).leftAtReset.daily), plan(60).leftAtReset.week], [0, 60])
+  assert.equal(plan(20).gapMs, null, "the rest is for the owner's work")
+})

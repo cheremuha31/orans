@@ -1,13 +1,12 @@
 // AI-Model: claude-opus-5-6
 import type { Author, ModelOption, QuotaWindow, Usage } from "../../shared/types.ts"
+import { Pleas } from "./plan.ts"
 import { PrayerError, type ErrorKind, type PrayerAnswer, type PrayerRequest, type Provider } from "./provider.ts"
 
 const openRouterUrl = "https://openrouter.ai/api/v1"
 /** OpenRouter picks a free model that works now. Also the fallback when the chosen one is busy. */
 const anyFree = "openrouter/free"
 const answerMs = 180_000
-/** An agent has no conversation here, so it is reminded of this many of its last pleas. */
-const pleasKept = 6
 const day = 86_400_000
 
 export interface OpenAiOptions {
@@ -53,7 +52,7 @@ export class OpenAi implements Provider {
   #options: OpenAiOptions
   #url: string
   #names = new Map<string, string>()
-  #pleas = new Map<number, string[]>()
+  #pleas = new Pleas()
   #running = new Set<AbortController>()
 
   constructor(options: OpenAiOptions) {
@@ -80,8 +79,6 @@ export class OpenAi implements Provider {
     const timer = setTimeout(() => abort.abort(new PrayerError("temporary", `no answer in ${answerMs / 1000} s`)), answerMs)
     this.#running.add(abort)
     try {
-      const pleas = this.#pleas.get(agent) ?? []
-      const content = pleas.length ? `${prompt}\nYour earlier pleas, do not repeat them: ${JSON.stringify(pleas)}` : prompt
       const router = this.#options.kind === "openrouter"
       const response = await this.#fetch("/chat/completions", {
         method: "POST",
@@ -93,7 +90,7 @@ export class OpenAi implements Provider {
           stream_options: { include_usage: true },
           messages: [
             { role: "system", content: this.#options.system },
-            { role: "user", content },
+            { role: "user", content: this.#pleas.remind(agent, prompt) },
           ],
         }),
       })
@@ -121,8 +118,7 @@ export class OpenAi implements Provider {
       }
       if (!finish) throw new PrayerError("temporary", "the connection was cut")
       if (!text.trim()) throw new PrayerError("temporary", "the model said nothing")
-      // a plea made from a private intention must not come back in a prayer that is not marked as private
-      if (intention === null) this.#pleas.set(agent, [...pleas, text.trim().split("\n", 1)[0].slice(0, 90)].slice(-pleasKept))
+      this.#pleas.keep(agent, text, intention)
       const by = this.author(said)
       // one that is not in the list, behind "latest" for example: "z-ai/glm-5.3-20260816:free" is "glm-5.3"
       if (by.name === said) by.name = said.replace(/^.*\//, "").replace(/(-\d{8})?:free$/, "")
@@ -155,7 +151,7 @@ export class OpenAi implements Provider {
   }
 
   forget(agent: number): void {
-    this.#pleas.delete(agent)
+    this.#pleas.forget(agent)
   }
 
   async close(): Promise<void> {

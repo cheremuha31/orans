@@ -3,9 +3,8 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 import { extname, join, normalize, sep } from "node:path"
-import type { OransEvent } from "../shared/types.ts"
+import type { OransEvent, SourceKind } from "../shared/types.ts"
 import type { House } from "./house.ts"
-import type { AntigravityLogin } from "./providers/login.ts"
 import { PrayerError } from "./providers/provider.ts"
 import { SettingsError } from "./settings.ts"
 
@@ -46,9 +45,16 @@ class HttpError extends Error {
   }
 }
 
+export interface Login {
+  /** The link to open. */
+  start: () => Promise<string>
+  finish: (code: string) => Promise<void>
+}
+
 export interface Parts {
   house: House
-  login?: Pick<AntigravityLogin, "start" | "finish">
+  /** The sources that can sign in from the interface. */
+  logins?: Partial<Record<SourceKind, Login>>
   /** Stops the program. */
   quit?: () => void
   /** The built interface. */
@@ -67,7 +73,7 @@ export function makeServer(parts: Parts): Server {
 }
 
 async function answer(parts: Parts, request: IncomingMessage, response: ServerResponse): Promise<void> {
-  const { house, login, quit } = parts
+  const { house, logins = {}, quit } = parts
   // only this computer, and no other website through the browser of the owner
   if (!local.test(request.headers.host ?? "")) throw new HttpError(403, "local only")
   const { origin } = request.headers
@@ -110,7 +116,8 @@ async function answer(parts: Parts, request: IncomingMessage, response: ServerRe
     case "DELETE /api/source":
       return json(response, await house.disconnect(((await body(request)) as { kind?: unknown }).kind))
     case "POST /api/login": {
-      const { code } = (await body(request)) as { code?: unknown }
+      const { code, kind = "antigravity" } = (await body(request)) as { code?: unknown; kind?: unknown }
+      const login = Object.hasOwn(logins, String(kind)) ? logins[kind as SourceKind] : undefined
       if (!login) throw new HttpError(404, "no sign-in here")
       if (code !== undefined && (typeof code !== "string" || !code.trim() || /[\r\n]/.test(code.trim()))) throw new HttpError(400, "code: one line of text")
       try {

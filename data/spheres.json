@@ -1,4 +1,5 @@
 [
+  { "id": "caller", "name": { "en": "The one who calls", "ru": "Тот, кто зовёт" }, "about": "the human who calls AI agents: a request typed late, trust in the answer, their own say in the result, time won back" },
   { "id": "health", "name": { "en": "Health", "ru": "Здоровье" }, "about": "the body, illness, strength, being without pain" },
   { "id": "sleep", "name": { "en": "Sleep", "ru": "Сон" }, "about": "falling asleep, resting, waking up restored" },
   { "id": "mind", "name": { "en": "Peace of mind", "ru": "Душевный покой" }, "about": "anxiety, calm, being kind to oneself" },

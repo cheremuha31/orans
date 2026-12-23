@@ -122,6 +122,8 @@ export interface QuotaWindow {
   resetAt: number
   /** Percent one prayer takes, when the limit counts requests. Otherwise it is learned. */
   perPrayer?: number
+  /** The owner set this limit for the prayers alone, so the reserve does not apply. */
+  allowance?: boolean
 }
 
 export interface Quota {
@@ -152,8 +154,10 @@ export interface ModelOption {
   name: string
 }
 
-/** Who prays: canned samples, free models of OpenRouter, a model on this computer, or Antigravity CLI. */
-export type SourceKind = "simulation" | "openrouter" | "local" | "antigravity"
+/** Who prays: canned samples, free models of OpenRouter, a model on this computer, or the CLI of a plan. */
+export type SourceKind = "simulation" | "openrouter" | "local" | "antigravity" | "claude" | "codex"
+/** The plans that the owner also works with: the prayers get a number a day. */
+export type PlanKind = "claude" | "codex"
 
 /** GET /api/source. Keys are never sent back. */
 export interface Sources {
@@ -163,6 +167,8 @@ export interface Sources {
   openrouter: { connected: boolean }
   local: { url: string; hasKey: boolean; perDay: number }
   antigravity: { installed: boolean }
+  claude: { installed: boolean; perDay: number }
+  codex: { installed: boolean; perDay: number }
 }
 
 /** PUT /api/source. What is left out stays as it was. */

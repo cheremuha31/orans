@@ -2,7 +2,7 @@
 import type { Agent, Author, ModelOption, OransEvent, Plan, Prayer, Settings, Sphere, State, Status } from "../shared/types.ts"
 import type { Shelf, Wishes } from "./house.ts"
 import { Meter, type Learned } from "./meter.ts"
-import { makePlan } from "./pacing.ts"
+import { makePlan, spendable } from "./pacing.ts"
 import { prayerPrompt, PrayerText, voices } from "./prompt.ts"
 import { PrayerError, type Provider } from "./providers/provider.ts"
 import { changeSettings } from "./settings.ts"
@@ -17,6 +17,8 @@ const firstRetryMs = 15_000
 /** Every fourth prayer is also about the one who prays. */
 const ofItselfShare = 0.25
 const longestRetryMs = 30 * minute
+/** The first sphere that came later. Stores from before it have no list of the spheres they know. */
+const firstAdded = "caller"
 
 const silent = { phase: "waiting", thought: "", plea: null, words: "", by: null, personal: false } as const
 
@@ -67,9 +69,12 @@ export class Monument {
     this.#intentions = intentions
     this.#texts = spheres
     const saved = store.note<Partial<Settings>>("settings")
-    const known = new Set(spheres.map(({ id }) => id))
     this.#settings = { ...defaults, ...saved }
-    this.#settings.spheres = this.#settings.spheres.filter((id) => known.has(id))
+    // a sphere that is new in this version is prayed for, also when the settings are older than it
+    const known = new Set(store.note<string[]>("spheres") ?? spheres.map(({ id }) => id).filter((id) => id !== firstAdded))
+    const chosen = new Set(this.#settings.spheres)
+    this.#settings.spheres = spheres.map(({ id }) => id).filter((id) => chosen.has(id) || (saved?.spheres && !known.has(id)))
+    store.setNote("spheres", spheres.map(({ id }) => id))
     if (!this.#settings.spheres.length) this.#settings.spheres = defaults.spheres
     this.#models = store.note<ModelOption[]>("models") ?? []
     this.#meter = new Meter(store.note<Learned>("learned") ?? undefined)
@@ -220,7 +225,7 @@ export class Monument {
 
   #exhausted(): void {
     this.#halt()
-    const spent = this.#meter.windows().filter(({ remaining }) => remaining <= this.#settings.reserve)
+    const spent = this.#meter.windows().filter((window) => spendable(window, this.#settings.reserve) <= 0)
     const until = Math.max(...spent.map(({ resetAt }) => resetAt), Date.now() + minute)
     this.#setStatus("exhausted", `${spent.map(({ name }) => name).join(" and ") || "Quota"}: spent down to the reserve`, until)
     // looks earlier too: the quota can be reset by hand

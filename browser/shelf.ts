@@ -70,7 +70,7 @@ export class Archive {
         }
         return found
       },
-      since: (at) => prayers.filter((prayer) => prayer.at >= at).length,
+      since: (at, harness = "") => prayers.filter((prayer) => prayer.at >= at && prayer.by.harness.startsWith(harness)).length,
       bySphere: () => {
         const counts = new Map<string, number>()
         for (const { sphere } of prayers) counts.set(sphere, (counts.get(sphere) ?? 0) + 1)
