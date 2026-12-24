@@ -9,7 +9,7 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
 | Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 74 |
-| GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The interface: panels, settings, the list of prayers. Reviewed the engine | 10 |
+| GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The interface: panels, settings, the list of prayers. Reviewed the engine | 19 |
 
 ## Prays while it runs
 
@@ -111,9 +111,18 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 
 ### GPT-6.3 Astra
 
+- `agents/supplicant.md`
+- `docs/INTERFACE.md`
 - `server/http.ts`
+- `server/monument.ts`
+- `server/prompt.ts`
+- `server/providers/samples.ts`
+- `server/providers/simulation.ts`
+- `shared/types.ts`
 - `test/http.test.ts`
+- `test/monument.test.ts`
 - `test/nave.test.ts`
+- `test/text.test.ts`
 - `web/app.js`
 - `web/index.html`
 - `web/lection.js`

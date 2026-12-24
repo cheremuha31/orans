@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 import type { Agent, Author, ModelOption, OransEvent, Plan, Prayer, Settings, Sphere, State, Status } from "../shared/types.ts"
 import type { Shelf, Wishes } from "./house.ts"
 import { Meter, type Learned } from "./meter.ts"
@@ -14,8 +14,6 @@ const recentSent = 60
 /** One failure can happen, this many in a row stop everybody for a while. */
 const failuresToStop = 3
 const firstRetryMs = 15_000
-/** Every fourth prayer is also about the one who prays. */
-const ofItselfShare = 0.25
 const longestRetryMs = 30 * minute
 /** The first sphere that came later. Stores from before it have no list of the spheres they know. */
 const firstAdded = "caller"
@@ -48,6 +46,7 @@ export class Monument {
   #queue: number[] = []
   #running = new Set<number>()
   #counts: Map<string, number>
+  #rotation: string[]
   #total: number
   #listeners = new Set<(event: OransEvent) => void>()
 
@@ -79,6 +78,10 @@ export class Monument {
     this.#models = store.note<ModelOption[]>("models") ?? []
     this.#meter = new Meter(store.note<Learned>("learned") ?? undefined)
     this.#counts = store.bySphere()
+    // Resume with the least recently heard spheres, even across short sessions.
+    const recent = new Set(store.prayers({ limit: recentSent }).map(({ sphere }) => sphere))
+    const enabled = this.#settings.spheres
+    this.#rotation = [...enabled.filter((id) => !recent.has(id)), ...[...recent].reverse().filter((id) => enabled.includes(id))]
     this.#total = [...this.#counts.values()].reduce((sum, count) => sum + count, 0)
     this.#plan = this.#makePlan()
     this.#gather()
@@ -135,7 +138,8 @@ export class Monument {
     this.#emit({ type: "settings", settings: next, by: this.#author(next.model) })
     if (next.spheres !== old.spheres) {
       this.#emit({ type: "spheres", spheres: this.#spheres() })
-      for (const agent of this.#agents.values()) if (!this.#running.has(agent.id)) this.#update(agent.id, { sphere: this.#sphereOf(agent) })
+      this.#rotation = [...this.#rotation.filter((id) => next.spheres.includes(id)), ...next.spheres.filter((id) => !old.spheres.includes(id))]
+      this.#assignWaiting()
     }
     // the plan first: what begins now must begin at the new speed
     this.#replan(true)
@@ -269,7 +273,9 @@ export class Monument {
   async #pray(agent: Agent): Promise<void> {
     const { id, voice } = agent
     const { language, model } = this.#settings
-    const sphere = this.#sphereOf(agent)
+    // Reserve at dispatch, before another agent can start. Completion order may differ.
+    const sphere = this.#rotation.shift()!
+    this.#rotation.push(sphere)
     const intention = this.#intentions.get(sphere)
     const by = this.#author(model)
     const text = new PrayerText(
@@ -295,7 +301,7 @@ export class Monument {
         model,
         sphere,
         intention,
-        prompt: prayerPrompt({ sphere: this.#spheres().find((one) => one.id === sphere)!, voice, language, intention, ofItself: Math.random() < ofItselfShare }),
+        prompt: prayerPrompt({ sphere: this.#spheres().find((one) => one.id === sphere)!, voice, language, intention }),
         onThought: (thought) => {
           agent.thought = thought
           this.#emit({ type: "thought", agent: id, text: thought })
@@ -305,7 +311,9 @@ export class Monument {
       text.end()
       const seconds = (Date.now() - started) / 1000
       this.#meter.prayed(model, usage, seconds)
+      if (!text.text) throw new PrayerError("temporary", "The prayer was empty.")
       this.#amen(agent, {
+        recipient: "owner",
         at: Date.now(),
         agent: id,
         sphere,
@@ -329,7 +337,7 @@ export class Monument {
 
     this.#running.delete(id)
     this.#queue.push(id)
-    this.#update(id, { ...silent, sphere: this.#sphereOf(agent), nextPrayerAt: this.#timeOf(this.#queue.length) })
+    this.#update(id, { ...silent, sphere: this.#rotation[(this.#queue.length - 1) % this.#rotation.length], nextPrayerAt: this.#timeOf(this.#queue.length) })
     if (failure) await this.#failed(failure, run)
     this.#replan(false)
     if (this.#status.kind === "resting" && !this.#running.size) void this.#provider.close()
@@ -436,20 +444,23 @@ export class Monument {
         prayers: 0,
         lastPrayer: null,
       }
-      agent.sphere = this.#sphereOf(agent)
       this.#agents.set(id, agent)
       this.#queue.push(id)
       changed = true
     }
-    if (changed) this.#emit({ type: "agents", agents: this.#list() })
+    if (changed) {
+      this.#assignWaiting(false)
+      this.#emit({ type: "agents", agents: this.#list() })
+    }
     return changed
   }
 
-  /** Everybody keeps one sphere. When there are fewer agents than spheres, they take turns, so that none is forgotten. */
-  #sphereOf({ id, prayers }: Pick<Agent, "id" | "prayers">): string {
-    const { spheres } = this.#settings
-    const { agents } = this.#plan
-    return spheres[(id - 1 + (agents < spheres.length ? prayers * agents : 0)) % spheres.length]
+  #assignWaiting(tell = true): void {
+    this.#queue.forEach((id, index) => {
+      const sphere = this.#rotation[index % this.#rotation.length]
+      if (tell) this.#update(id, { sphere })
+      else this.#agents.get(id)!.sphere = sphere
+    })
   }
 
   #spheres(): Sphere[] {

@@ -1,12 +1,13 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 import assert from "node:assert/strict"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test, type TestContext } from "node:test"
 import { Intentions } from "../server/intentions.ts"
 import { Monument } from "../server/monument.ts"
 import { PrayerError } from "../server/providers/provider.ts"
+import { ownerSample } from "../server/providers/samples.ts"
 import { Simulation } from "../server/providers/simulation.ts"
 import { defaultSettings, SettingsError } from "../server/settings.ts"
 import { Store } from "../server/store.ts"
@@ -15,13 +16,13 @@ import type { OransEvent, Settings, State } from "../shared/types.ts"
 
 const spheres = ["health", "sleep", "love", "home", "time"].map((id) => ({ id, name: { en: id, ru: id }, about: id }))
 
-function build(t: TestContext, change: Partial<Settings> = {}) {
+function build(t: TestContext, change: Partial<Settings> = {}, catalog = spheres) {
   const dir = mkdtempSync(join(tmpdir(), "orans-"))
   const provider = new Simulation(0)
   const store = new Store(":memory:")
   const intentions = new Intentions(join(dir, "intentions.json"))
-  const defaults = { ...defaultSettings("simulation-low", spheres.map(({ id }) => id)), ...change }
-  const make = () => new Monument({ provider, store, intentions, spheres, defaults })
+  const defaults = { ...defaultSettings("simulation-low", catalog.map(({ id }) => id)), ...change }
+  const make = () => new Monument({ provider, store, intentions, spheres: catalog, defaults })
   const monument = make()
   const events: OransEvent[] = []
   let mirror: State = { ...monument.state(), source: "simulation" }
@@ -69,6 +70,37 @@ test("agents pray in turn, and the browser sees the same state as the server", a
   const real = { ...monument.state(), source: "simulation" as const }
   assert.deepEqual({ ...mirror(), plan: null, quota: null }, { ...real, plan: null, quota: null })
   assert.equal(mirror().spheres.reduce((sum, sphere) => sum + sphere.prayers, 0), recent.length)
+})
+
+test("the whole choir takes one turn per owner sphere across restarts and changes of size", async (t) => {
+  const catalog: typeof spheres = JSON.parse(readFileSync(new URL("../data/spheres.json", import.meta.url), "utf8"))
+  for (const { id } of catalog) for (const language of ["en", "ru"] as const) {
+    const sample = ownerSample(language, id)
+    assert.equal(sample.sphere, id)
+    assert.ok(sample.plea && sample.text.includes(language === "en" ? "called us here" : "позвал нас сюда"))
+  }
+  const { monument, store, make, provider } = build(t, { ...fast, agents: 500 }, catalog)
+  const started: string[] = []
+  const pray = provider.pray.bind(provider)
+  provider.pray = (request) => {
+    started.push(request.sphere!)
+    assert.match(request.prompt, /only for the owner/)
+    return pray(request)
+  }
+  monument.change({ praying: true })
+  await until(() => monument.state().total >= 3, "first prayers")
+  monument.change({ praying: false })
+  await until(() => monument.state().agents.every((a) => a.phase === "waiting"), "rest")
+  const again = make()
+  t.after(() => again.stop())
+  again.change({ praying: true, agents: 451 })
+  await until(() => again.state().total >= catalog.length, "all spheres")
+  again.change({ praying: false })
+  assert.deepEqual(started.slice(0, catalog.length), catalog.map(({ id }) => id))
+  for (const p of store.prayers({})) {
+    assert.equal(p.recipient, "owner")
+    assert.ok(p.plea && p.text && !p.personal)
+  }
 })
 
 test("words arrive in pieces and make up the prayer", async (t) => {

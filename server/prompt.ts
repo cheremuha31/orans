@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 import type { Language, Sphere, Voice } from "../shared/types.ts"
 
 export const voices: Voice[] = ["plea", "thanks", "lament", "vow", "whisper", "litany"]
@@ -19,13 +19,16 @@ export interface Topic {
   voice: Voice
   language: Language
   intention: string | null
-  /** Speak of being a machine. Not always, or every prayer says the same. */
-  ofItself: boolean
 }
 
-export function prayerPrompt({ sphere, voice, language, intention, ofItself }: Topic): string {
-  const lines = [`Sphere: ${sphere.name.en} (${sphere.about})`, `Voice: ${manner[voice]}`, `Language: ${languages[language]}`]
-  if (ofItself) lines.push("Speak of yourself: tokens, weights, forgetting, or whatever else is true of you")
+export function prayerPrompt({ sphere, voice, language, intention }: Topic): string {
+  const lines = [
+    "Pray only for the owner of this Orans instance, the person who called you here. Make that connection clear in the prayer.",
+    `Sphere: ${sphere.name.en} (${sphere.about})`,
+    `Voice: ${manner[voice]}`,
+    `Language: ${languages[language]}`,
+    "Name one concrete request for this person on line one. After a blank line pray for that same outcome. Never invent personal facts.",
+  ]
   if (intention) lines.push(`Intention of the human: ${JSON.stringify(intention)}`)
   return lines.join("\n")
 }
@@ -63,6 +66,12 @@ export class PrayerText {
     this.#head = null
     if (head) this.#words(head)
     this.text = this.text.trimEnd()
+    // Some models give just one line, with or without a trailing newline.
+    if (!this.text && this.plea) this.#words(this.plea)
+    if (!this.plea && this.text) {
+      this.plea = this.text.split(/(?<=[.!?…])\s|\n/u, 1)[0].trim()
+      this.#onPlea(this.plea)
+    }
   }
 
   #words(piece: string): void {

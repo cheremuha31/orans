@@ -1,6 +1,6 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 import type { Author, ModelOption, QuotaWindow } from "../../shared/types.ts"
-import { samples } from "./samples.ts"
+import { ownerSample, samples } from "./samples.ts"
 import { PrayerError, type PrayerAnswer, type PrayerRequest, type Provider } from "./provider.ts"
 
 const models: ModelOption[] = [
@@ -42,8 +42,9 @@ export class Simulation implements Provider {
   async pray({ model, sphere, prompt, onThought, onText }: PrayerRequest): Promise<PrayerAnswer> {
     if (this.failure) throw this.failure
     const language = prompt.includes("Language: Russian") ? "ru" : "en"
-    const texts = (sphere && samples[language][sphere]) || Object.values(samples[language]).flat()
-    const text = texts[this.#count++ % texts.length]
+    const ids = Object.keys(samples[language])
+    const sample = ownerSample(language, sphere ?? ids[this.#count % ids.length], this.#count++)
+    const text = `${sample.plea}\n\n${sample.text}`
     if (model.endsWith("high")) {
       onThought("(simulated thought) Weighing which single image is enough.")
       await wait(3000 * this.#pace)

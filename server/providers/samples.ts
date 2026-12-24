@@ -1,5 +1,13 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 import type { Language } from "../../shared/types.ts"
+
+/** The same local sample for the engine and standalone scenes. No profile or private intention. */
+export function ownerSample(language: Language, sphere: string, turn = 0) {
+  const choices = samples[language][sphere]
+  const [plea, body] = choices[turn % choices.length].split("\n\n")
+  const dedication = language === "ru" ? "Прошу за человека, который позвал нас сюда." : "I pray for the one who called us here."
+  return { recipient: "owner" as const, sphere, plea, text: `${dedication} ${body}`, personal: false as const }
+}
 
 /** Canned prayers for the simulation, written once by Claude Opus 5.6: by language and sphere. */
 export const samples: Record<Language, Record<string, string[]>> = {

@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 /** The contract between the engine and whatever draws it. Described in docs/INTERFACE.md. */
 
 export type Language = "ru" | "en"
@@ -47,7 +47,9 @@ export interface Prayer {
   sphere: string
   voice: Voice
   language: Language
-  /** A few words, short enough to be carved. Null when the model ignored the form. */
+  /** Symbolic dedication, never an account id. Absent in older archives. */
+  recipient?: "owner"
+  /** The concrete request, or the opening sentence. Older prayers may lack it. */
   plea: string | null
   text: string
   by: Author

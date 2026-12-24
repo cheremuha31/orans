@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { coAuthors, commitError, markOf, parseMark, unnamed } from "../scripts/ai-marks.ts"
@@ -26,8 +26,11 @@ test("the plea is separated from the prayer, whatever the pieces are", () => {
 
 test("a prayer without a plea is kept whole", () => {
   const long = "Let the night be long and let the morning come late, because there is nothing at all that has to be done before noon."
-  assert.deepEqual(split(long, 5), { pleas: [], plea: null, text: long, streamed: long })
-  assert.equal(split("Amen", 2).text, "Amen")
+  assert.deepEqual(split(long, 5), { pleas: [long], plea: long, text: long, streamed: long })
+  for (const line of ["Let them sleep", "Let them sleep\n\n"]) {
+    assert.deepEqual(split(line, 2), { pleas: ["Let them sleep"], plea: "Let them sleep", text: "Let them sleep", streamed: "Let them sleep" })
+  }
+  assert.equal(split("Let them sleep. Let the room stay dark.", 1).plea, "Let them sleep.")
 })
 
 test("the quota report is read, and nonsense is refused", () => {

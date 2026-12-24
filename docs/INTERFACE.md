@@ -1,4 +1,4 @@
-<!-- AI-Model: claude-opus-5-6 -->
+<!-- AI-Model: claude-opus-5-6, gpt-6.3-astra -->
 # Interface of the engine
 
 For whoever draws the monument. The engine decides who prays and when; the picture is entirely yours. Everything here is in [`shared/types.ts`](../shared/types.ts), and [`shared/client.ts`](../shared/client.ts) already does the connection for a browser.
@@ -28,16 +28,20 @@ await api.settings({ praying: true, agents: "max" })
 | Field | Meaning |
 | --- | --- |
 | `id` | 1, 2, 3… stable, also a good name |
-| `sphere` | what it prays for. With fewer agents than spheres it changes after every prayer |
+| `sphere` | current sphere, or the next one while waiting. The choir cycles through all enabled spheres in dispatch order |
 | `voice` | `plea`, `thanks`, `lament`, `vow`, `whisper`, `litany`: stays the same, a hint for the pose |
 | `phase` | `waiting`: silent. `thinking`: a model runs, no words yet. `praying`: words are coming |
-| `plea` | three to seven words, arrives first and whole. Short enough to carve. Can be `null` |
+| `plea` | the concrete request. Usually arrives first, sometimes inferred from the first sentence at the end. Can be `null` while streaming |
 | `words` | the prayer so far, grows piece by piece |
 | `thought` | a summary of the model's reasoning, in English. Only at higher efforts, often empty |
 | `by` | who says this prayer, `null` in silence. Sign the words with it: `state.by` changes at once with the setting, a prayer in progress does not |
 | `personal` | the words being said now may reveal a private text, see [Private](#private) |
 | `nextPrayerAt` | when it will speak, epoch ms. `null` while it prays or everybody rests |
 | `lastPrayer` | the last finished prayer, `null` at first |
+
+Use `event.prayer` or `state.recent[]` for finished prayers. New records have `recipient: "owner"` (the person who called this Orans), `sphere` (join to `state.spheres[].id` for `name.en` / `name.ru`), `plea` (specific request) and `text` (body). Older records may lack `recipient` or `plea`. Read the sphere from the prayer itself, since the agent may already have moved on. Hide both plea and body in public views when `personal` is true.
+
+For a standalone offline mockup, `ownerSample(language, sphereId)` in `server/providers/samples.ts` gives the same four fields from canned examples only.
 
 There can be from 1 to 500 agents. In real use most of them are silent most of the time: a prayer takes about 2 seconds with `gemini-helium-low`, and at the even pace the whole monument says a few per minute. So the silence is what one sees most. `nextPrayerAt` lets it breathe towards the next voice. At the highest speed up to 100 pray at once.
 
