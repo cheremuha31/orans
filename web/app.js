@@ -2,7 +2,7 @@
 import { api, connect } from "./client.js"
 import { vigil } from "./nave.js"
 import { canonicalHour, plates, roots } from "./references.js"
-import { lection } from "./lection.js"
+import { lection, readingText, recentSpheres } from "./lection.js"
 import { settings, number, date } from "./settings.js"
 import { finishSignIn, intentionField, sourcePanel } from "./source.js"
 
@@ -64,7 +64,7 @@ const readWords = lection(
   ({ live, value }) => live ? open("agent", value.id) : open("prayer", value),
   sphereName,
   signature,
-  (sphere) => plate(sphere, true)
+  () => open("spheres")
 )
 const draw = vigil(
   $("scene"),
@@ -97,15 +97,14 @@ function captionFor(status, count, active, running) {
 
 function render() {
   $("toggle").disabled = busy || !connected
-  for (const id of ["source", "settings", "pace", "spheres", "archive", "references", "credits"]) $(id).disabled = !state
+  for (const id of ["source", "settings", "pace", "spheres", "archive", "credits"]) $(id).disabled = !state
   const status = state?.status
   const fault = connected && ["retrying", "blocked", "exhausted"].includes(status.kind)
   const message = problem || offline || (fault ? `${status.message || status.kind}${status.until ? ` / Resumes ${date(status.until)}` : ""}` : "")
   $("notice").hidden = !message
   text("notice", message)
   if (!state) return
-  readWords(state, connected)
-  draw(state, connected)
+  const leadSphere = readWords(state, connected)
   text("sourceLabel", state.simulation ? "Connect real AI" : "Who prays")
   const { by, simulation, plan, settings: s, agents } = state
   const running = s.praying,
@@ -126,11 +125,12 @@ function render() {
   const focused = reading?.live && active.find((a) => a.id === reading.id)
   const voice = focused || active.find((a) => a.phase === "praying") || active[0]
   const p = voice || state.recent[0]
+  draw(state, connected, quiet ? p?.sphere : leadSphere)
   if (p) {
     reading = voice ? { live: true, id: voice.id } : { prayer: p }
-    const title = p.personal ? "Private prayer" : p.plea || (voice ? voice.words || "A prayer is forming" : p.text)
-    text("title", title)
-    text("signature", `Agent ${voice ? voice.id : p.agent} / ${sphereName(p.sphere)} / ${signature(p.by)}`)
+    const { plea, words } = readingText(p, !!voice)
+    text("title", plea || words || "A prayer is forming")
+    text("signature", `Agent ${voice ? voice.id : p.agent}${voice || p.recipient === "owner" ? " for you" : ""} / ${sphereName(p.sphere)} / ${signature(p.by)}`)
     $("reading").title = "Read the prayer"
   } else {
     reading = null
@@ -197,22 +197,29 @@ function open(page, data, returning = false) {
     const info = node("p")
     const shelf = node("div", null, "shelf")
     body.append(info, shelf)
-    const counts = state.spheres.map((s) => {
-      const item = button(s.name.en, () => open("sphere", s.id))
+    const entries = state.spheres.map((s) => {
+      const item = button(null, () => open("sphere", s.id), "plate")
       const image = node("img")
       image.src = plate(s.id, true)
       image.alt = ""
       const count = node("small")
-      item.className = "plate"
-      item.prepend(image)
-      item.append(count)
+      const request = node("span", null, "request")
+      const label = node("span", s.name.en)
+      label.append(request)
+      item.append(image, label, count)
       shelf.append(item)
-      return count
+      return { request, count }
     })
     updatePanel = () => {
-      info.textContent = `${plural(state.agents.length, "agent")} / ${plural(state.total, "prayer")}. Select a sphere to find its agents.`
+      info.textContent = state.recent.length
+        ? `Prayers for you covered ${recentSpheres(state)} in the last ${plural(state.recent.length, "prayer")}. Counts include the full archive.`
+        : `The choir will pray for you across ${plural(state.settings.spheres.length, "sphere")}.`
       state.spheres.forEach((s, i) => {
-        counts[i].textContent = s.enabled ? plural(s.prayers, "prayer") : "Off"
+        const { request, count } = entries[i]
+        const { p, live } = latest(s.id)
+        const preview = p && readingText(p, live)
+        request.textContent = preview ? preview.plea || preview.words : ""
+        count.textContent = live ? "Live" : s.enabled ? plural(s.prayers, "prayer") : "Off"
       })
     }
     body.append(button("Choose spheres in Settings", () => open("settings"), "link"))
@@ -220,15 +227,29 @@ function open(page, data, returning = false) {
   if (page === "sphere") {
     const s = state.spheres.find((s) => s.id === data),
       list = node("div")
-    body.append(figure(s.id), node("p", `Agents pray for ${s.about}.`))
-    intentionField(body, s.id, state.simulation)
+    const preview = node("div")
+    const intention = node("div")
+    const edit = button("Edit your private intention", () => {
+      edit.remove()
+      intentionField(intention, s.id, state.simulation)
+    }, "link")
+    intention.append(edit)
     body.append(
+      preview,
       button("Read prayers for this sphere", () => open("archive", s.id), "link"),
+      intention,
       node("h3", "Agents"),
-      list
+      list,
+      figure(s.id)
     )
     const rows = new Map()
+    let previous
     updatePanel = () => {
+      const { p, live } = latest(s.id)
+      if (previous !== p || !preview.firstChild) {
+        previous = p
+        preview.replaceChildren(p ? prayer(p, live) : node("p", `Agents pray for ${s.about}.`))
+      }
       const group = state.agents.filter((a) => a.sphere === data)
       for (const [id, row] of rows)
         if (!group.some((a) => a.id === id)) {
@@ -295,27 +316,33 @@ function open(page, data, returning = false) {
     )
   updatePanel?.()
 }
+// Waiting agents may already have moved to another sphere.
+function latest(sphere) {
+  const speaking = connected && state.agents.find((a) => a.sphere === sphere && a.phase === "praying" && a.by)
+  return { p: speaking || state.recent.find((p) => p.sphere === sphere), live: !!speaking }
+}
 function prayer(p, live = false) {
   const article = node("article")
-  article.append(node("small", `Agent ${live ? p.id : p.agent} / ${sphereName(p.sphere)} / ${live ? "In progress" : date(p.at)}`))
+  const recipient = live || p.recipient === "owner" ? " for you" : ""
+  article.append(node("small", `Agent ${live ? p.id : p.agent}${recipient} / ${sphereName(p.sphere)} / ${live ? "In progress" : date(p.at)}`))
+  const content = node("div")
+  article.append(content)
+  let revealed = false
   const show = () => {
-    if (p.plea) article.append(node("h3", p.plea))
-    article.append(node("p", live ? p.words || "Waiting for words…" : p.text))
+    const { plea, words } = readingText(p, live, revealed)
+    content.replaceChildren()
+    if (plea) content.append(node("h3", plea))
+    content.append(node("p", words || "Waiting for words…"))
   }
-  if (p.personal) {
-    article.append(node("p", "Private prayer"))
-    if (!live)
-      article.append(
-        button(
-          "Reveal on this device",
-          (e) => {
-            e.currentTarget.remove()
-            show()
-          },
-          "link"
-        )
-      )
-  } else show()
+  show()
+  if (p.personal === true && !live) {
+    const reveal = button("Reveal on this device", () => {
+      revealed = !revealed
+      reveal.textContent = revealed ? "Hide prayer" : "Reveal on this device"
+      show()
+    }, "link")
+    article.append(reveal)
+  }
   article.append(node("small", signature(p.by)))
   return article
 }
@@ -366,7 +393,7 @@ function references(body) {
 }
 async function credits(body) {
   body.append(node("p", "The last page of an old book says who made it. Here it says which AI."))
-  const pictures = node("p", "The statues are scans by the Cleveland Museum of Art. The hall is Lincoln Cathedral by David Iliff (CC BY-SA 3.0), the window is Notre-Dame de Paris by Krzysztof Mizera (CC BY-SA 4.0) and Jean-Pol Grandmont (CC BY 4.0), the clock is by DeFacto (CC BY-SA 4.0), all changed. ")
+  const pictures = node("p", "Orans draws the choir, the spires and the rose window in your browser. The logo uses a detail of the north rose photographed by Krzysztof Mizera (CC BY-SA 4.0). The clock in Spheres is cropped from a photograph by DeFacto (CC BY-SA 4.0). ")
   pictures.append(source("Sources", "https://github.com/cheremuha31/orans/blob/main/web/assets/README.md"))
   body.append(
     node("h3", "Prayer voice"),
@@ -401,7 +428,7 @@ async function credits(body) {
     body.append(node("p", e.message))
   }
 }
-for (const page of ["source", "settings", "spheres", "archive", "references", "credits"]) $(page).onclick = () => open(page)
+for (const page of ["source", "settings", "spheres", "archive", "credits"]) $(page).onclick = () => open(page)
 $("pace").onclick = () => open("settings")
 $("close").onclick = () => drawer.close()
 $("back").onclick = () => {

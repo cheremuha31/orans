@@ -1,5 +1,5 @@
 # AI-Model: claude-opus-5-6
-# Makes web/assets/plates/: one work for each sphere of life, and a small square of it for the list of prayers.
+# Makes web/assets/plates/: one work for each sphere of life, and a small square of it for the list of spheres.
 #   python plates.py <folder with health.jpg, sleep.jpg, ...> <output folder>     needs pillow
 # Where each work comes from: web/references.js
 import sys

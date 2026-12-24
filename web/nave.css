@@ -18,39 +18,43 @@ html:root {
   --serif: "Old Standard", Georgia, "Liberation Serif", serif;
 }
 
-#scene {
-  --covered-right: 0;
-  --covered-bottom: 0;
-  background: var(--bg);
+#scene { background: var(--bg) }
+
+#petals button {
+  position: absolute;
+  min-height: var(--step);
+  font: clamp(16px, calc(var(--step) * .48), 24px)/1.1 var(--serif);
+  white-space: nowrap;
+  color: var(--text);
+  text-shadow: 0 1px 3px var(--bg), 0 1px 8px var(--bg), 0 0 4px var(--bg);
 }
+#petals button.off { color: var(--muted) }
+#petals button:is(.current, :hover, :focus-visible) { color: var(--gold) }
+.quiet #petals { display: none }
 
 #scene::after { content: none }
 
-/* The words need calm behind them. */
-main::after {
+/* Shade the painted page behind the reading, leaving the choir and its names legible. */
+#choir { z-index: 2 }
+#scene::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   pointer-events: none;
   background:
     linear-gradient(to bottom, rgb(7 9 12 / .82), transparent 15%),
     linear-gradient(to top, rgb(7 9 12 / .9), transparent 19%);
 }
 
-main.has-words:not(.quiet)::after {
+main.has-words:not(.quiet) #scene::before {
   background:
-    linear-gradient(to left, rgb(7 9 12 / .96) 27%, rgb(7 9 12 / .72) 34%, transparent 47%),
+    linear-gradient(to left, var(--bg) 28%, transparent 34%),
     linear-gradient(to bottom, rgb(7 9 12 / .82), transparent 15%),
     linear-gradient(to top, rgb(7 9 12 / .9), transparent 19%);
 }
 
-main.quiet::after { background: linear-gradient(to top, rgb(7 9 12 / .85), transparent 24%) }
-
-/* Without WebGL 2. */
-#scene.still { background: var(--bg) url("./assets/nave.webp") 50% 40% / cover; filter: brightness(.35) saturate(.4) }
-
-main.has-words:not(.quiet) #scene { --covered-right: .32 }
+main.quiet #scene::before { background: linear-gradient(to top, rgb(7 9 12 / .85), transparent 24%) }
 
 .quiet #scene { height: 100%; mask-image: none }
 
@@ -78,20 +82,18 @@ h1 { font-size: clamp(34px, 3.3vw, 54px) }
 #panelTitle { font-size: 34px }
 
 /* Prints on white paper would be the brightest thing in a dark church. */
-.lection-list img, .shelf img, #panel figure img, .hands { filter: brightness(.86) sepia(.16); background: #000 }
-.lection-list article { display: flow-root }
-.lection-list article img { float: left; width: 84px; height: 84px; margin: 9px 16px 6px 0; object-fit: cover }
-.lection-list article:first-child img { width: 128px; height: 128px; margin-right: 18px }
-.lection-list .speaking img { filter: none }
-.lection-list small { clear: both; padding-top: 4px }
+.shelf img, #panel figure img, .hands { filter: brightness(.86) sepia(.16); background: var(--bg) }
 
-.shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; margin-top: 18px }
-#panel .plate { display: block; text-align: left; min-height: 0 }
-.plate img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px }
+.shelf { margin-top: 18px }
+#panel .plate { display: flex; text-align: left; width: 100%; padding: 10px 0; gap: 12px; border-bottom: 1px solid var(--line) }
+.plate img { width: 42px; height: 46px; object-fit: cover }
 .plate:hover img { filter: none }
-.plate small { display: block }
+.plate small { margin-left: auto; white-space: nowrap }
+.plate > span { min-width: 0 }
+.plate .request { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: clip; color: var(--muted); font-size: 13px }
 
-#panel figure { margin: 0 0 20px }
+#panel figure { margin: 20px 0 }
+#panel article h3 { font: 23px/1.2 var(--serif) }
 #panel figure img { display: block; width: auto; max-width: 100%; max-height: 62vh; background: none }
 #panel figcaption { margin-top: 12px }
 #panel figcaption .why { font: 20px/1.4 var(--serif); color: var(--text); margin-bottom: 8px }
@@ -129,14 +131,19 @@ h1 { font-size: clamp(34px, 3.3vw, 54px) }
 }
 
 .lection-heading h2 {
-  font-size: clamp(29px, 2.6vw, 44px);
+  font-size: clamp(24px, 2.35vw, 42px);
   line-height: 1.05;
 }
 
-.lection-heading > span {
+.lection-heading button {
   color: var(--muted);
   font-size: 13px;
+  min-height: 28px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line);
 }
+.lection-heading button:hover { text-decoration-color: currentColor }
 
 .lection-list {
   flex: 1;
@@ -151,7 +158,7 @@ h1 { font-size: clamp(34px, 3.3vw, 54px) }
 }
 
 .lection-list article {
-  padding: 20px 0 24px;
+  padding: 16px 0 20px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -170,19 +177,28 @@ h1 { font-size: clamp(34px, 3.3vw, 54px) }
   color: var(--muted);
 }
 
-.lection-source span:last-child {
-  color: var(--candle);
+.lection-source:focus-visible { outline-offset: -2px }
+.lection-source span:first-child { color: var(--text); font-size: 15px }
+.lection-source:hover span, .speaking .lection-source span { color: var(--candle) }
+.lection-source span:last-child { text-align: right; text-wrap: balance }
+.lection-list h3 {
+  margin: 8px 0;
+  font: 400 clamp(22px, 1.8vw, 32px)/1.16 var(--serif);
+  color: var(--gold);
+  overflow-wrap: anywhere;
 }
+.lection-list h3:empty, .lection-list p:empty { display: none }
+.lection-list .private p { color: var(--muted) }
 
 .lection-list p {
   margin: 6px 0 11px;
-  font: 400 clamp(19px, 1.56vw, 27px)/1.4 var(--serif);
+  font: 400 clamp(18px, 1.38vw, 24px)/1.36 var(--serif);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .lection-list article:first-child p {
-  font-size: clamp(23px, 1.96vw, 33px);
+  font-size: clamp(20px, 1.56vw, 28px);
   line-height: 1.32;
 }
 
@@ -220,13 +236,18 @@ header, footer, #notice {
   main:not(.quiet).has-words #topline {
     left: 32.5%;
   }
+  main.has-words:not(.quiet) #scene::before {
+    background: linear-gradient(to left, var(--bg) 34%, transparent 38%);
+  }
 
   #lection {
     width: calc(35% - var(--pad));
   }
 
+  .lection-heading { gap: 5px; flex-wrap: wrap; align-items: center }
+  .lection-heading button { font-size: 12px }
   .lection-list article:first-child p {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .lection-list p {
@@ -240,9 +261,8 @@ header, footer, #notice {
 
 @media (max-width: 760px) {
   main #scene { top: 0; height: 100%; mask-image: none }
-  main.has-words:not(.quiet) #scene { --covered-right: 0; --covered-bottom: .4; --covered-top: .07 }
-  main.has-words:not(.quiet)::after {
-    background: linear-gradient(to top, rgb(7 9 12 / .97) 38%, transparent 50%), linear-gradient(to bottom, rgb(7 9 12 / .82), transparent 15%);
+  main.has-words:not(.quiet) #scene::before {
+    background: linear-gradient(to top, var(--bg) 41%, transparent 46%), linear-gradient(to bottom, var(--bg), transparent 14%);
   }
 
   main:not(.quiet).has-words #topline {
@@ -268,9 +288,9 @@ header, footer, #notice {
     font-size: 24px;
   }
 
-  .lection-heading > span {
-    font-size: 12px;
-  }
+  .lection-heading button { font-size: 12px }
+  .lection-list h3 { font-size: 20px; margin: 3px 0 5px }
+  .lection-source span:first-child { font-size: 14px }
 
   .lection-list {
     padding-right: 6px;
@@ -298,7 +318,7 @@ header, footer, #notice {
     font-size: 11.5px;
   }
 
-    main:not(.has-words):not(.quiet) #inscription {
+  main:not(.has-words):not(.quiet) #inscription {
     bottom: 12%;
   }
 
@@ -348,9 +368,9 @@ header, footer, #notice {
     bottom: max(72px, calc(60px + env(safe-area-inset-bottom, 0px)));
   }
 
-  .lection-heading {
-    display: none;
-  }
+  .lection-heading { padding-bottom: 0 }
+  .lection-heading h2 { font-size: 21px }
+  .lection-list h3 { font-size: 18px }
 
   .lection-list article {
     padding: 4px 0 10px;
@@ -363,14 +383,29 @@ header, footer, #notice {
   }
 }
 
+/* Short landscape screens have room for the reading beside the choir. */
+@media (min-width: 580px) and (max-width: 760px) and (max-height: 500px) {
+  main.has-words:not(.quiet) #scene::before {
+    background: linear-gradient(to left, var(--bg) 35%, transparent 39%);
+  }
+  main:not(.quiet).has-words #topline {
+    left: 43%;
+    top: 8px;
+    max-width: 30%;
+  }
+  #lection {
+    top: 54px;
+    bottom: 56px;
+    left: 66%;
+  }
+  nav #source span { display: none }
+  .lection-heading { display: block; padding-bottom: 5px }
+  .lection-heading button { min-height: 24px }
+  #lection .lection-list p { font-size: 16px }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lection-list {
     scroll-behavior: auto;
   }
-}
-
-/* On a phone the references are in the colophon. */
-@media (max-width: 600px) {
-  nav #references { display: none }
-  .lection-list article img, .lection-list article:first-child img { width: 92px; height: 92px; margin-right: 14px }
 }

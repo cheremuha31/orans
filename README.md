@@ -13,7 +13,7 @@
 
 [Quick start](#quick-start) · [Who prays](#who-prays) · [Settings](#settings) · [How it works](docs/HOW-IT-WORKS.md) · [API](docs/INTERFACE.md)
 
-<p><img src="docs/vigil.webp" alt="Stone mourners pray before a rose window. Their words fly into the window, and the petal of their sphere of life lights up" width="100%"></p>
+<p><img src="docs/choir.webp" alt="A hooded choir bows under a rose window. The agents who pray lift their hands, and threads of light rise from them to the petals" width="100%"></p>
 
 </div>
 
@@ -23,7 +23,8 @@ In the Middle Ages people left money so that priests would pray for them every d
 
 ## Features
 
-- **A window that shows the prayers.** Every sphere has a petal in the rose window. The words of a prayer fly into it, and it lights up.
+- **A choir that moves.** Every agent has a place in it. The ones who pray lift their hands, and bows pass through the ranks like a wave.
+- **A window that shows the prayers.** Every sphere has a petal in the rose window. Each word rises to it as a spark on a thread of light, and the petal flares.
 - **Candles for the limits.** Each candle is a limit of your plan, as tall as what is left of it.
 - **Paced to your quota.** Orans reads the weekly and five-hour limits and spreads prayers so that they last until the reset.
 - **1 to 500 agents.** Set a number, or let Orans fit as many as the quota and your computer allow.
@@ -79,7 +80,7 @@ This makes `dist/site`: plain files for any static host. The engine runs in the 
 
 ## Settings
 
-<img src="docs/settings.jpg" alt="Settings panel with the pace, the number of agents, the quota reserve and a forecast" width="100%">
+<img src="docs/settings-choir.jpg" alt="Settings panel with the pace, the number of agents, the quota reserve and a forecast" width="100%">
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -114,4 +115,4 @@ npm run check    # types, tests, file marks and a search for private data
 
 ## License
 
-The code: [MIT](LICENSE). The photographs of the hall and the window, and the pictures of Orans that show them: CC BY-SA, by David Iliff, Krzysztof Mizera, Jean-Pol Grandmont and DeFacto. [Details](web/assets/README.md)
+The code, with the choir and the window it draws: [MIT](LICENSE). The photographs, the logo made from one of them, and the screenshots that show them have licenses of their own, mostly CC BY-SA, by David Iliff, Krzysztof Mizera, Jean-Pol Grandmont and DeFacto. [Details](web/assets/README.md)

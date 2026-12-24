@@ -1,7 +1,7 @@
-<!-- AI-Model: claude-opus-5-6 -->
+<!-- AI-Model: claude-opus-5-6, gpt-6.3-astra -->
 # References
 
-This list is also in the interface under **References**, its source is [web/references.js](../web/references.js).
+This list is also in the interface under **AI credits**, **Where every part comes from**, its source is [web/references.js](../web/references.js).
 
 ## The parts
 
@@ -11,17 +11,17 @@ This list is also in the interface under **References**, its source is [web/refe
 
 People left money so that priests would pray for them, every day and for ever, as long as the money lasted. Here the money is a quota, and the priests are agents.
 
-### The hall
+### The choir
 
 [Lincoln Cathedral](https://lincolncathedral.com/wp-content/uploads/2023/09/Final.pdf#page=6)
 
-Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it.
+Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it. The agents stand as a choir does in such a church: two sides, and an aisle between them.
 
 ### The agents
 
 [Mourners of the dukes of Burgundy, 1404 to 1445](https://clevelandart.org/art/1940.128)
 
-Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too.
+Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too. The choir here wears their hoods.
 
 ### The window
 
@@ -39,13 +39,13 @@ Alfred measured the hours he owed to God with six candles, each marked in twelve
 
 [The canonical hours, and Pentiment, 2022](https://www.newadvent.org/cathen/12424a.htm)
 
-Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. The light in the hall follows.
+Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. The sky behind the choir is brighter by day.
 
 ### The page
 
 [The Black Hours, Bruges, about 1480](https://www.themorgan.org/manuscript/110803)
 
-A prayer book on vellum dyed black, written in silver and gold. The prayers here have the same colors, and each begins with a picture, as a chapter did.
+A prayer book on vellum dyed black, written in silver and gold. Orans borrows its palette for the words of the prayers and the gilded headings.
 
 ### The headings
 
@@ -67,7 +67,7 @@ The cover shows other stone mourners, on the Appiani tomb in Genoa. Put it on wh
 
 ## The spheres of life
 
-Each sphere has one work. It stands before every prayer for that sphere.
+Each sphere has one work. It is shown when you open that sphere in the interface.
 
 ### The one who calls
 

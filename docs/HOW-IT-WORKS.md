@@ -66,10 +66,12 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/providers/` | Antigravity CLI, Claude Code, Codex, OpenRouter and other servers with the OpenAI API, the simulation |
 | `browser/` | what replaces Node on the website |
 | `shared/` | the contract with the interface, and its browser client |
-| `web/nave.js` | the hall, the statues, the window and the flying words |
-| `web/assets/` | the scans, the photographs and the font, [with their sources](../web/assets/README.md) |
+| `web/nave.js` | the scene on Canvas 2D: the layout, the candles, the threads of light and the clicks |
+| `web/choir.js` | the places of the agents, their bows and their raised hands |
+| `web/rose.js` | the background: the sky, the city of spires and the rose window |
+| `web/assets/` | the works for the spheres, the logo and the fonts, [with their sources](../web/assets/README.md) |
 | `web/references.js` | the works behind every part, and the hours of the day |
 | `web/lection.js` | the list of prayers |
-| `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild |
+| `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild. Kept from the earlier 3D scene, not loaded now |
 
 `npm install`, then `npm run check` runs the types, the tests, the AI marks and a search for private data. To commit, turn on the hook that signs commits with their models: `git config core.hooksPath .githooks`.

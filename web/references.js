@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gpt-6.3-astra
 // Where every part of Orans comes from. Shown in the interface, and in docs/REFERENCES.md, which a test compares.
 
 const commons = "https://commons.wikimedia.org/wiki/File:"
@@ -135,15 +135,15 @@ export const roots = [
     link: "https://lincolncathedral.com/wp-content/uploads/2023/09/Final.pdf#page=6",
   },
   {
-    part: "The hall",
+    part: "The choir",
     source: "Lincoln Cathedral",
-    text: "Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it.",
+    text: "Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it. The agents stand as a choir does in such a church: two sides, and an aisle between them.",
     link: "https://lincolncathedral.com/wp-content/uploads/2023/09/Final.pdf#page=6",
   },
   {
     part: "The agents",
     source: "Mourners of the dukes of Burgundy, 1404 to 1445",
-    text: "Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too.",
+    text: "Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too. The choir here wears their hoods.",
     link: "https://clevelandart.org/art/1940.128",
   },
   {
@@ -161,13 +161,13 @@ export const roots = [
   {
     part: "The hours",
     source: "The canonical hours, and Pentiment, 2022",
-    text: "Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. The light in the hall follows.",
+    text: "Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. The sky behind the choir is brighter by day.",
     link: "https://www.newadvent.org/cathen/12424a.htm",
   },
   {
     part: "The page",
     source: "The Black Hours, Bruges, about 1480",
-    text: "A prayer book on vellum dyed black, written in silver and gold. The prayers here have the same colors, and each begins with a picture, as a chapter did.",
+    text: "A prayer book on vellum dyed black, written in silver and gold. Orans borrows its palette for the words of the prayers and the gilded headings.",
     link: "https://www.themorgan.org/manuscript/110803",
   },
   {

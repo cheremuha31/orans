@@ -8,8 +8,8 @@ This page is generated from the marks in the files, and `npm run check` fails wh
 
 | Model | By | Part | Files |
 | --- | --- | --- | --- |
-| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the scene | 74 |
-| GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The interface: panels, settings, the list of prayers. Reviewed the engine | 19 |
+| Claude Opus 5.6 (`claude-opus-5-6`) | Anthropic | The project itself: prayer engine, pacing, server, interface contract, docs, tests, the agents' system prompt, the pictures of the spheres | 76 |
+| GPT-6.3 Astra (`gpt-6.3-astra`) | OpenAI | The scene: the choir, the city and the window. The interface: panels, settings, the list of prayers. Reviewed the engine | 25 |
 
 ## Prays while it runs
 
@@ -50,6 +50,8 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `docs/HOW-IT-WORKS.md`
 - `docs/INTERFACE.md`
 - `docs/REFERENCES.md`
+- `docs/choir.webp`
+- `docs/settings-choir.jpg`
 - `docs/settings.jpg`
 - `docs/vigil.webp`
 - `package.json`
@@ -113,6 +115,9 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 
 - `agents/supplicant.md`
 - `docs/INTERFACE.md`
+- `docs/REFERENCES.md`
+- `docs/choir.webp`
+- `docs/settings-choir.jpg`
 - `server/http.ts`
 - `server/monument.ts`
 - `server/prompt.ts`
@@ -124,10 +129,13 @@ In the simulation no model runs: the prayers are canned samples, marked as such,
 - `test/nave.test.ts`
 - `test/text.test.ts`
 - `web/app.js`
+- `web/choir.js`
 - `web/index.html`
 - `web/lection.js`
 - `web/nave.css`
 - `web/nave.js`
+- `web/references.js`
+- `web/rose.js`
 - `web/settings.js`
 - `web/style.css`
 

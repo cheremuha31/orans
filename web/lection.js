@@ -1,6 +1,21 @@
 // AI-Model: gpt-6.3-astra, claude-opus-5-6
 // A public reading surface. Private words never enter its DOM.
-export function lection(root, inspect, sphereName, signature, plate) {
+export function readingText(p, live, revealed = false) {
+  if (p.personal !== false && !revealed) return { plea: "", words: "Private prayer" }
+  const words = live ? p.words : p.text
+  const plea = p.plea?.trim() || ""
+  // A one-line response can also be its own inferred plea.
+  return { plea: words?.trim() === plea ? "" : plea, words: words || "" }
+}
+
+// Counts describe the visible history window, never lifetime records or a presumed round.
+export function recentSpheres({ spheres, recent }) {
+  const heard = new Set(recent.filter((p) => p.recipient === "owner").map((p) => p.sphere))
+  const enabled = spheres.filter((s) => s.enabled)
+  return `${enabled.filter((s) => heard.has(s.id)).length} of ${enabled.length} ${enabled.length === 1 ? "sphere" : "spheres"}`
+}
+
+export function lection(root, inspect, sphereName, signature, showSpheres) {
   const list = document.createElement("div")
   list.className = "lection-list"
   list.setAttribute("role", "list")
@@ -8,7 +23,9 @@ export function lection(root, inspect, sphereName, signature, plate) {
   heading.textContent = "Prayers"
   const line = document.createElement("div")
   line.className = "lection-heading"
-  const count = document.createElement("span")
+  const count = document.createElement("button")
+  count.type = "button"
+  count.onclick = showSpheres
   line.append(heading, count)
   root.append(line, list)
 
@@ -21,23 +38,22 @@ export function lection(root, inspect, sphereName, signature, plate) {
     following = list.scrollTop < 12
   }, { passive: true })
 
-  function makeRow(key) {
+  function makeRow(key, live) {
     const item = document.createElement("article")
     item.setAttribute("role", "listitem")
     const source = document.createElement("button")
     source.type = "button"
     source.className = "lection-source"
+    source.title = live ? "Follow this agent" : "Read this prayer"
     const name = document.createElement("span")
     const phase = document.createElement("span")
     source.append(name, phase)
+    const plea = document.createElement("h3")
     const words = document.createElement("p")
-    words.dir = "auto"
+    plea.dir = words.dir = "auto"
     const author = document.createElement("small")
-    // every prayer begins with a picture, as in a book of hours
-    const picture = document.createElement("img")
-    picture.alt = ""
-    item.append(source, picture, words, author)
-    const row = { picture, item, source, name, phase, words, author, value: null }
+    item.append(source, plea, words, author)
+    const row = { item, source, name, phase, plea, words, author, value: null }
     source.onclick = () => {
       if (row.value) inspect(row.value)
     }
@@ -51,7 +67,7 @@ export function lection(root, inspect, sphereName, signature, plate) {
 
   return (state, connected) => {
     const speaking = connected ? state.agents.filter((a) =>
-      a.phase === "praying" && !a.personal && a.by && a.words.trim()
+      a.phase === "praying" && a.by && (a.personal || a.plea || a.words.trim())
     ) : []
     const existing = speaking.find((a) => a.id === speaker)
     const lead = existing || speaking[0]
@@ -63,14 +79,20 @@ export function lection(root, inspect, sphereName, signature, plate) {
       if (a !== lead) items.push({ live: true, value: a })
     }
     for (const p of state.recent) {
-      if (!p.personal && p.text?.trim() && p.by) {
+      if (p.by && (p.personal || p.text?.trim())) {
         items.push({ live: false, value: p })
       }
     }
 
     root.hidden = items.length === 0
     root.parentElement.classList.toggle("has-words", items.length > 0)
-    set(count, speaking.length ? `${speaking.length} speaking` : "Recent")
+    const first = items[0]
+    const dedicated = items.every(({ live, value }) => live || value.recipient === "owner")
+    set(heading, dedicated ? "Prayers for you" : "Prayers")
+    set(count, recentSpheres(state))
+    const n = state.recent.length
+    const hint = n ? `Enabled spheres prayed for in the last ${n} ${n === 1 ? "prayer" : "prayers"}.` : "Waiting for the first completed prayer."
+    if (count.title !== hint) count.title = hint
     const keys = new Set()
     const ordered = []
     for (const entry of items) {
@@ -78,15 +100,17 @@ export function lection(root, inspect, sphereName, signature, plate) {
       const key = `${entry.live ? "a" : "p"}${p.id}`
       if (keys.has(key)) continue
       keys.add(key)
-      const row = rows.get(key) || makeRow(key)
+      const row = rows.get(key) || makeRow(key, entry.live)
       row.value = entry
       row.item.classList.toggle("speaking", entry.live)
       const id = entry.live ? p.id : p.agent
-      set(row.name, `${sphereName(p.sphere)} / Agent ${id}`)
-      set(row.phase, entry.live ? "Live" : "")
-      const src = plate(p.sphere)
-      if (row.picture.getAttribute("src") !== src) row.picture.src = src
-      set(row.words, entry.live ? p.words : p.text)
+      const { plea, words } = readingText(p, entry.live)
+      set(row.name, sphereName(p.sphere))
+      const recipient = !dedicated && (entry.live || p.recipient === "owner") ? " for you" : ""
+      set(row.phase, `Agent ${id}${recipient}${entry.live ? " / Live" : ""}`)
+      set(row.plea, plea)
+      set(row.words, words)
+      row.item.classList.toggle("private", p.personal !== false)
       set(row.author, signature(p.by))
       ordered.push(row)
     }
@@ -111,5 +135,6 @@ export function lection(root, inspect, sphereName, signature, plate) {
       else if (anchor?.isConnected) list.scrollTop += anchor.getBoundingClientRect().top - before
       lastOrder = order
     }
+    return first?.value.sphere
   }
 }
