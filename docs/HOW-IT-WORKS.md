@@ -66,12 +66,13 @@ Your intentions are sent to the model provider as part of the prompt.
 | `server/providers/` | Antigravity CLI, Claude Code, Codex, OpenRouter and other servers with the OpenAI API, the simulation |
 | `browser/` | what replaces Node on the website |
 | `shared/` | the contract with the interface, and its browser client |
-| `web/nave.js` | the scene on Canvas 2D: the layout, the candles, the threads of light and the clicks |
-| `web/choir.js` | the places of the agents, their bows and their raised hands |
-| `web/rose.js` | the background: the sky, the city of spires and the rose window |
-| `web/assets/` | the works for the spheres, the logo and the fonts, [with their sources](../web/assets/README.md) |
+| `web/monastery/scene.js` | the 3D monastery: the buildings, the residents, their day and the weather |
+| `web/monastery/bridge.js` | which resident is which agent of the engine, and how they walk around each other |
+| `web/monastery/prayers.js` | the prayers in the scene: the margins, the golden streams and the book of spheres |
+| `web/monastery/drawer.js` | the panels: settings, archive, who prays, credits |
+| `web/choir.html` | the earlier [2D choir](choir.webp), with `web/app.js`, `nave.js`, `choir.js`, `rose.js` and `lection.js`. It opens from **AI credits** |
+| `web/assets/` | the works for the spheres, the icons, the sounds, the logo and the fonts, [with their sources](../web/assets/README.md) |
 | `web/references.js` | the works behind every part, and the hours of the day |
-| `web/lection.js` | the list of prayers |
-| `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild. Kept from the earlier 3D scene, not loaded now |
+| `web/vendor/three.js` | [three.js](https://threejs.org) 0.188 (MIT), bundled with esbuild. The monastery is drawn with it |
 
 `npm install`, then `npm run check` runs the types, the tests, the AI marks and a search for private data. To commit, turn on the hook that signs commits with their models: `git config core.hooksPath .githooks`.

@@ -1,0 +1,75 @@
+/* AI-Model: claude-opus-5-6, gpt-6.3-astra, gemini-neon */
+@font-face{font-family:"Old Standard";src:url(../assets/old-standard-latin.woff2) format("woff2")}
+@font-face{font-family:"Old Standard";src:url(../assets/old-standard-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:dark;--text:#fff6dc;--soft:#e3ddcf;--gold:#ffda88;--ink:#0c151a;--paper:#0c151af5;--line:#ffdf9954;--error:#ff9974;--bg:#0a090c;--surface:#161213;--muted:#c4af95;--serif:"Old Standard",Georgia,serif}
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;background:var(--ink);color:var(--text);font:17px/1.35 "Old Standard",Georgia,serif}
+canvas{width:100vw;height:100dvh;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 510px 160px at top left,var(--ink),transparent),radial-gradient(ellipse 360px 115px at top right,var(--ink),transparent)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;padding:6px 10px;min-height:42px;min-width:42px;cursor:pointer;white-space:nowrap}button:is(:hover,[aria-pressed=true]){color:var(--gold)}button:disabled{opacity:.52;cursor:default}:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+body>header,#who,#quick,#hint,#notice{position:fixed;z-index:1}
+body>header,#quick{top:14px;text-shadow:0 1px 4px var(--ink),0 0 9px var(--ink)}
+body>header{left:24px;pointer-events:none}
+button,#clockMenu{pointer-events:auto}
+#clock{display:flex;align-items:baseline;gap:12px;text-shadow:inherit;padding:0;font-size:28px}#clock svg{width:14px;height:14px;align-self:center}#clock[aria-expanded=true] svg{transform:rotate(180deg)}
+#time,#tempo{color:var(--gold);font-size:19px;font-variant-numeric:tabular-nums}#tempo:empty{display:none}
+#day,#line{margin:0;font-size:16px;max-width:320px}
+#back svg{display:none}
+#quick{right:18px;display:flex;gap:2px;align-items:center}
+#quick button{text-shadow:inherit}
+#quick svg{filter:drop-shadow(0 1px 2px var(--ink))}
+#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .on,#toggle[aria-pressed=false] .play,#toggle[aria-pressed=true] .pause,#pray[aria-pressed=true] .play,#pray[aria-pressed=false] .pause{display:none}
+#pray{display:flex;align-items:center;gap:7px;color:var(--gold)}
+#pray[aria-pressed=true]{color:var(--text)}
+#pray[aria-pressed=true]:hover{color:var(--gold)}
+#clockMenu,#hint,#who,#notice{background:var(--paper);color:var(--text)}
+#hint{padding:5px 10px;pointer-events:none}
+#notice{left:50%;top:16px;transform:translateX(-50%);padding:8px 16px;max-width:min(92vw,540px);color:var(--error);border:1px solid var(--line);font-size:15px;text-align:center;z-index:3}
+#clockMenu{position:absolute;top:45px;left:-8px;width:min(322px,calc(100vw - 32px));padding:6px 10px 10px;max-height:calc(100dvh - 74px);overflow:auto;text-shadow:none;z-index:3}
+#speed,#places,#monumentMenu{display:grid;grid-template-columns:repeat(2,1fr)}
+#speed{grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding-bottom:5px}
+#speed div{grid-column:1/-1;display:flex;justify-content:space-between}
+#people{display:grid;grid-template-columns:1fr 92px;align-items:center;padding:8px 10px 6px;border-bottom:1px solid var(--line)}
+#people input{font:inherit;color:var(--gold);accent-color:var(--gold);background:none}
+#agents{border:1px solid var(--line);padding:4px 8px;min-height:36px;text-align:right;font-variant-numeric:tabular-nums;width:100%;appearance:textfield;-moz-appearance:textfield}
+#agents::-webkit-inner-spin-button{display:none}
+#people input[type=range]{grid-column:1/-1;width:100%;min-height:36px;margin:2px 0 0;cursor:pointer}
+#places{padding:5px 0;border-bottom:1px solid var(--line)}
+#places button,#monumentMenu button{text-align:left}
+#monumentMenu{padding-top:5px}
+#monumentMenu button{color:var(--soft);font-size:15px}
+#monumentMenu button:hover{color:var(--gold)}
+#bell{color:var(--gold)}
+#who{right:24px;top:70px;padding:14px 18px;max-width:min(340px,34vw);max-height:calc(100dvh - 92px);overflow:auto}
+#who header{display:flex;gap:10px;align-items:flex-start}
+#who b{display:block;font-weight:400;font-size:21px}
+#who span{color:var(--soft)}
+#who button{margin-left:auto;color:var(--gold);padding-right:2px}
+#prayer{margin:12px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+#prayer b{color:var(--gold);font-size:19px;margin-bottom:4px}
+#prayer .author{display:block;margin-top:8px;color:var(--soft);font-size:14px}
+#prayer .openPrayer:not([hidden]){display:inline-block;margin:6px 0 0;padding:0;min-height:32px;font-size:15px;color:var(--gold)}
+#prayer .openPrayer:hover{text-decoration:underline}
+#iconDialog{color:#efe0bc;background:#100d16;border:0;max-width:96vw;padding:0;cursor:zoom-out;overflow:auto;margin:auto}
+#iconDialog::backdrop{background:#06060bf2}
+#iconDialog figure{margin:0}
+#iconDialog figure img{display:block;width:auto;max-width:93vw;max-height:81vh;margin:auto}
+#iconDialog figcaption{width:min(81vw,58vh);overflow-wrap:anywhere;text-align:center;margin:auto;font:12px/1.36 sans-serif;padding:9px}
+#iconDialog:focus-visible{outline:1px solid #d8a55c}
+@media(max-width:820px){
+  body>header{left:16px;top:9px;z-index:2}
+  #quick{right:8px;top:5px}
+  #clock{gap:7px;font-size:21px}
+  #time,#tempo{font-size:16px}
+  #day,#line{font-size:15px;max-width:240px}
+  #who{max-width:none;top:auto;bottom:0;left:0;right:0;max-height:32dvh;font-size:16px}
+  #who header b{font-size:19px}
+  #prayer{margin-top:6px;padding-top:6px}
+  #back svg{display:inline}#back span,#pray span{display:none}
+  #clockMenu{background:var(--ink)}
+  #tempo{position:absolute;top:40px;left:0}
+  #clock:has(#tempo:not(:empty))~#day{padding-left:60px}
+  #notice{top:58px}
+}
+@media(max-width:370px){#clock{font-size:17px;gap:4px}#time{font-size:15px}#quick{gap:0;right:1px}body>header{left:10px}}

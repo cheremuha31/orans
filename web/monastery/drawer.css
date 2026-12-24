@@ -1,0 +1,78 @@
+/* AI-Model: gpt-6.3-astra, gemini-neon */
+/* Scoped styles for the Orans side drawer (Settings, Who prays, Archive, Spheres, Credits, References). */
+#drawer {
+  margin: 0 0 0 auto;
+  width: min(460px, 100vw);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid #503a2c;
+  overscroll-behavior: contain;
+  scrollbar-color: #503a2c transparent;
+  overflow-wrap: anywhere;
+  font: 15px/1.4 'Fira Sans', 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#drawer::backdrop { background: color-mix(in srgb, var(--bg) 52%, transparent) }
+#drawer .bar { display: flex; gap: 12px; align-items: center; padding: 18px 20px; border-bottom: 1px solid #503a2c; position: sticky; top: 0; background: var(--surface); z-index: 2 }
+#drawer .bar button { width: 42px; flex: none; padding: 0; display: inline-flex; align-items: center; justify-content: center }
+#drawer .bar svg { fill: currentColor; stroke: none }
+#drawer h2, #drawer h3, #drawer p { margin: 0 }
+#drawer h2, #drawer h3 { font: 400 28px/1.1 var(--serif) }
+#closePanel { margin-left: auto }
+#panel { padding: 22px clamp(18px, 5vw, 32px) 36px }
+#panel p, #panel small { color: var(--muted); line-height: 1.48 }
+#panel h3 { font-size: 24px; margin: 20px 0 9px }
+#panel a { color: var(--gold) }
+#panel button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0; white-space: normal }
+#panel .entry { display: flex; gap: 12px; width: 100%; justify-content: start; border-bottom: 1px solid #503a2c; padding: 14px 0; text-align: left; min-height: 54px }
+#panel .entry small { margin-left: auto; font-size: 13px }
+#panel article { padding-block: 16px; border-bottom: 1px solid #503a2c }
+#panel article h3 { margin-top: 5px }
+#panel article p { white-space: pre-line; margin: 8px 0 14px; font: 19px/1.45 var(--serif); color: var(--text) }
+#panel article small { display: block; font-size: 13px }
+#panel article button { color: var(--gold) }
+#panel .link { color: var(--gold); margin-top: 10px; display: inline-flex }
+#panel .link:hover { text-decoration: underline }
+#panel figure { margin: 20px 0 14px }
+#panel figure img { display: block; width: 100%; height: auto; border: 1px solid #503a2c }
+#panel figcaption { margin-top: 10px }
+#panel figcaption .why { color: var(--text); font: 18px/1.4 var(--serif); margin-bottom: 6px }
+#panel figcaption small { display: block; margin-top: 4px }
+#panel .hands { display: block; width: 140px; height: auto; margin: 0 auto 14px; border: 1px solid #503a2c }
+#panel .shelf { display: grid; gap: 2px; margin-top: 10px }
+#panel .plate { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 0; border-bottom: 1px solid #503a2c; text-align: left }
+#panel .plate img { width: 44px; height: 44px; object-fit: cover; flex: none; border: 1px solid #503a2c }
+#panel .plate > span { display: flex; flex-direction: column; min-width: 0; flex: 1 }
+#panel .plate .request { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#panel .plate small { margin-left: auto; font-size: 13px; flex: none }
+#drawer fieldset { border: none; padding: 0; margin: 0 0 18px; min-width: 0 }
+#drawer legend { font: 22px var(--serif); padding: 0 0 10px }
+#drawer .field:not([hidden]), #drawer .switch, #drawer .apply { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+#drawer .field { margin-top: 12px }
+#drawer .field label:has(input) { margin-left: auto }
+#drawer input, #drawer select { font: inherit; color: inherit; accent-color: var(--gold); margin: 0; vertical-align: middle }
+#drawer input[type=number], #drawer select { background: var(--bg); border: 1px solid #503a2c; padding: 6px 9px; border-radius: 2px; min-height: 38px; min-width: 0; max-width: 73% }
+#drawer input[type=number] { width: 92px }
+#drawer input[type=range] { width: 100%; margin-top: 10px; height: 24px }
+#drawer input[type=checkbox] { width: 16px; height: 16px; margin-right: 8px }
+#drawer .switch { gap: 0; background: var(--bg) }
+#drawer .switch label { position: relative; flex: 1; text-align: center; padding: 9px; color: var(--muted); cursor: pointer }
+#drawer .switch label:has(:checked) { color: var(--gold); background: #503a2c }
+#drawer .switch input { position: absolute; opacity: 0 }
+#paceHint, #modelHint { font-size: 14px; margin-top: 10px }
+#forecast { border-block: 1px solid #503a2c; margin: 12px 0 24px; padding-bottom: 18px; font-size: 14px }
+#plan { color: var(--gold) }
+#panel #risk, #panel #formError { color: var(--error) }
+#risk:not(:empty) { margin-top: 10px }
+#limits { margin-top: 14px }
+#limits small { display: block; font-size: 13px; margin-top: 3px }
+#choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px }
+#choice label { padding-block: 9px; cursor: pointer }
+#drawer .apply { position: sticky; bottom: 0; padding: 13px 0 max(13px, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid #503a2c; flex-direction: column; margin-bottom: -36px }
+#drawer .apply button { width: 100%; background: var(--gold); color: var(--bg); min-height: 46px; font-weight: 500; font-size: 16px; padding: 0 24px }
+#drawer .apply button:enabled:hover { background: var(--text); color: var(--bg) }

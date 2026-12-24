@@ -1,6 +1,6 @@
-// AI-Model: claude-opus-5-6
+// AI-Model: claude-opus-5-6, gemini-neon
 /** Builds the website into dist/site: the monument with the engine inside the page, plain files for any static host. */
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { dirname, join } from "node:path"
 import { root, supplicant } from "../server/config.ts"
@@ -12,8 +12,10 @@ rmSync(out, { recursive: true, force: true })
 cpSync(join(root, "web"), out, { recursive: true })
 
 // the site may live in a folder: user.github.io/orans/
-const index = join(out, "index.html")
-writeFileSync(index, readFileSync(index, "utf8").replace(/\b(href|src)="\//g, '$1="./'))
+for (const page of ["index.html", "choir.html"]) {
+  const path = join(out, page)
+  if (existsSync(path)) writeFileSync(path, readFileSync(path, "utf8").replace(/\b(href|src)="\//g, '$1="./'))
+}
 
 const seen = new Set<string>()
 /** The file and everything it imports. Type imports disappear with the types. */

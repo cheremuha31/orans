@@ -137,31 +137,31 @@ export const roots = [
   {
     part: "The choir",
     source: "Lincoln Cathedral",
-    text: "Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it. The agents stand as a choir does in such a church: two sides, and an aisle between them.",
+    text: "Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it. In the 2D scene the agents stand as a choir does in such a church: two sides, and an aisle between them.",
     link: "https://lincolncathedral.com/wp-content/uploads/2023/09/Final.pdf#page=6",
   },
   {
     part: "The agents",
     source: "Mourners of the dukes of Burgundy, 1404 to 1445",
-    text: "Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too. The choir here wears their hoods.",
+    text: "Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too. The 2D choir wears their hoods.",
     link: "https://clevelandart.org/art/1940.128",
   },
   {
     part: "The window",
     source: "North rose of Notre-Dame de Paris, about 1250",
-    text: "Sixteen petals around one center: sixteen spheres of life around the one who calls.",
+    text: "Sixteen petals around one center: sixteen spheres of life around the one who calls. The 2D choir prays under it.",
     link: `${commons}Rozeta_Pary%C5%BC_notre-dame_chalger.jpg`,
   },
   {
     part: "The candles",
     source: "Asser, Life of King Alfred, 893",
-    text: "Alfred measured the hours he owed to God with six candles, each marked in twelve parts. A candle here is a limit of your plan. It is as tall as what is left of it.",
+    text: "Alfred measured the hours he owed to God with six candles, each marked in twelve parts. A candle over the 2D choir is a limit of your plan. It is as tall as what is left of it.",
     link: "https://www.gutenberg.org/files/63384/63384-h/63384-h.htm",
   },
   {
     part: "The hours",
     source: "The canonical hours, and Pentiment, 2022",
-    text: "Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. The sky behind the choir is brighter by day.",
+    text: "Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. In the monastery the bell calls everybody to four of them.",
     link: "https://www.newadvent.org/cathen/12424a.htm",
   },
   {

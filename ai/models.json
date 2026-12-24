@@ -8,8 +8,14 @@
   "gpt-6.3-astra": {
     "name": "GPT-6.3 Astra",
     "maker": "OpenAI",
-    "part": "The scene: the choir, the city and the window. The interface: panels, settings, the list of prayers. Reviewed the engine",
+    "part": "The scene: the monastery and its residents, and the earlier 2D choir. The interface: panels, settings, the list of prayers. Reviewed the engine",
     "coAuthor": "noreply@openai.com"
+  },
+  "gemini-neon": {
+    "name": "Gemini Neon",
+    "maker": "Google",
+    "part": "Ported the living 3D monastery into Orans, connected it to the live prayer engine, and fixed walking separation and courtyard weather",
+    "coAuthor": "noreply@google.com"
   },
   "gemini-helium": {
     "name": "Gemini Helium",

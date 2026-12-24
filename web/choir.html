@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- AI-Model: gpt-6.3-astra, claude-opus-5-6 -->
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="/source.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    :root { color-scheme: dark; --gold: #f4c379 }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+  </style>
+  <title>Orans | A vigil for one life</title>
+  <link rel="icon" href="/assets/mark.webp">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/nave.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <div id="scene" role="img" aria-label="A choir raises hands and bows beneath a rose window. Each voice sends a thread of light to the petal of its sphere of life.">
+      <canvas id="nave"></canvas><canvas id="choir"></canvas><canvas id="grain" width="192" height="192" hidden></canvas>
+    </div>
+    <header>
+      <h1><img src="/assets/mark.webp" alt="">Orans</h1>
+      <nav aria-label="Monument">
+        <button id="source" title="Choose who prays"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M236.24,19.76a6,6,0,0,0-8.48,0L173.94,73.57l-6.79-6.78a30,30,0,0,0-42.42,0L100,91.51l-7.76-7.75a6,6,0,0,0-8.48,8.48L91.51,100,66.79,124.73a30,30,0,0,0,0,42.42l6.78,6.79L19.76,227.76a6,6,0,1,0,8.48,8.48l53.82-53.81,6.79,6.78a30,30,0,0,0,42.42,0L156,164.49l7.76,7.75a6,6,0,0,0,8.48-8.48L164.49,156l24.72-24.73a30,30,0,0,0,0-42.42l-6.78-6.79,53.81-53.82A6,6,0,0,0,236.24,19.76Zm-113.45,161a18,18,0,0,1-25.46,0L75.27,158.67a18,18,0,0,1,0-25.46L100,108.49,147.51,156Zm57.94-57.94L156,147.51,108.49,100l24.72-24.73a18,18,0,0,1,25.46,0l22.06,22.06a18,18,0,0,1,0,25.46ZM90.43,34.23a6,6,0,0,1,11.14-4.46l8,20a6,6,0,1,1-11.14,4.46Zm-64,59.54a6,6,0,0,1,7.8-3.34l20,8a6,6,0,1,1-4.46,11.14l-20-8A6,6,0,0,1,26.43,93.77Zm203.14,68.46a6,6,0,0,1-7.8,3.34l-20-8a6,6,0,0,1,4.46-11.14l20,8A6,6,0,0,1,229.57,162.23Zm-64,59.54a6,6,0,1,1-11.14,4.46l-8-20a6,6,0,0,1,11.14-4.46Z"/></svg><span id="sourceLabel">Who prays</span></button>
+        <button id="spheres" title="Spheres and agents" aria-label="Spheres and agents"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M80,42a38,38,0,1,0,38,38A38,38,0,0,0,80,42Zm0,64a26,26,0,1,1,26-26A26,26,0,0,1,80,106Zm96,12a38,38,0,1,0-38-38A38,38,0,0,0,176,118Zm0-64a26,26,0,1,1-26,26A26,26,0,0,1,176,54ZM80,138a38,38,0,1,0,38,38A38,38,0,0,0,80,138Zm0,64a26,26,0,1,1,26-26A26,26,0,0,1,80,202Zm134-26a6,6,0,0,1-6,6H182v26a6,6,0,0,1-12,0V182H144a6,6,0,0,1,0-12h26V144a6,6,0,0,1,12,0v26h26A6,6,0,0,1,214,176Z"/></svg><span>Spheres</span></button>
+        <button id="archive" title="Prayer archive" aria-label="Prayer archive"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,50H160a38,38,0,0,0-32,17.55A38,38,0,0,0,96,50H24a6,6,0,0,0-6,6V200a6,6,0,0,0,6,6H96a26,26,0,0,1,26,26,6,6,0,0,0,12,0,26,26,0,0,1,26-26h72a6,6,0,0,0,6-6V56A6,6,0,0,0,232,50ZM96,194H30V62H96a26,26,0,0,1,26,26V204.31A37.86,37.86,0,0,0,96,194Zm130,0H160a37.87,37.87,0,0,0-26,10.32V88a26,26,0,0,1,26-26h66ZM160,90h40a6,6,0,0,1,0,12H160a6,6,0,0,1,0-12Zm46,38a6,6,0,0,1-6,6H160a6,6,0,0,1,0-12h40A6,6,0,0,1,206,128Zm0,32a6,6,0,0,1-6,6H160a6,6,0,0,1,0-12h40A6,6,0,0,1,206,160Z"/></svg><span>Archive</span></button>
+        <button id="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M40,86H74.6a30,30,0,0,0,58.8,0H216a6,6,0,0,0,0-12H133.4a30,30,0,0,0-58.8,0H40a6,6,0,0,0,0,12Zm64-24A18,18,0,1,1,86,80,18,18,0,0,1,104,62ZM216,170H197.4a30,30,0,0,0-58.8,0H40a6,6,0,0,0,0,12h98.6a30,30,0,0,0,58.8,0H216a6,6,0,0,0,0-12Zm-48,24a18,18,0,1,1,18-18A18,18,0,0,1,168,194Z"/></svg><span>Settings</span></button>
+        <button id="focus" aria-label="Hide controls" title="Hide controls (H)"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M214,48V88a6,6,0,0,1-12,0V54H168a6,6,0,0,1,0-12h40A6,6,0,0,1,214,48ZM88,202H54V168a6,6,0,0,0-12,0v40a6,6,0,0,0,6,6H88a6,6,0,0,0,0-12Zm120-40a6,6,0,0,0-6,6v34H168a6,6,0,0,0,0,12h40a6,6,0,0,0,6-6V168A6,6,0,0,0,208,162ZM88,42H48a6,6,0,0,0-6,6V88a6,6,0,0,0,12,0V54H88a6,6,0,0,0,0-12Z"/></svg></button>
+      </nav>
+    </header>
+    <div id="topline"></div>
+    <div id="tooltip" hidden></div>
+    <div id="petals" role="group" aria-label="Your spheres of life" hidden></div>
+    <section id="lection" aria-label="Recent and live prayers" hidden></section>
+    <section id="inscription" aria-label="Vigil">
+      <button id="reading" disabled><span id="title">Gathering the agents</span><span id="signature"></span></button>
+    </section>
+    <footer>
+      <button id="credits" title="Where AI is used"><span><strong id="model">Orans</strong><small id="creditLabel">AI credits</small></span></button>
+      <button id="toggle" disabled><svg viewBox="0 0 20 20"><path id="action" d="M5 3L17 10 5 17Z"/></svg><span id="toggleLabel">Connect</span></button>
+      <button id="pace" title="Adjust pace and limits"><span><strong id="rate"></strong><small id="timing"></small></span><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.65,74.08A109.26,109.26,0,0,0,128,42h-.39C67.17,42.21,18,92.06,18,153.13V176a14,14,0,0,0,14,14H224a14,14,0,0,0,14-14V152A109.3,109.3,0,0,0,205.65,74.08ZM226,176a2,2,0,0,1-2,2H115.78l57.07-78.47a6,6,0,0,0-9.7-7.06L100.94,178H32a2,2,0,0,1-2-2V153.13A102.36,102.36,0,0,1,30.62,142H56a6,6,0,0,0,0-12H32.71C42.6,88.4,78.53,56.86,122,54.19V80a6,6,0,0,0,12,0V54.19A98.05,98.05,0,0,1,223.53,130H200a6,6,0,0,0,0,12h25.5c.33,3.3.5,6.64.5,10Z"/></svg></button>
+    </footer>
+    <p id="notice" role="alert" hidden></p>
+    <noscript>Orans needs JavaScript to draw the monument and connect to the engine.</noscript>
+  </main>
+  <dialog id="drawer" aria-labelledby="panelTitle">
+    <div class="bar"><button id="back" title="Back" aria-label="Back"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H54.49l61.75,61.76a6,6,0,1,1-8.48,8.48l-72-72a6,6,0,0,1,0-8.48l72-72a6,6,0,0,1,8.48,8.48L54.49,122H216A6,6,0,0,1,222,128Z"/></svg></button><h2 id="panelTitle"></h2><button id="close" aria-label="Close" title="Close (Esc)"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg></button></div>
+    <div id="panel"></div>
+  </dialog>
+  <template id="controls">
+    <form>
+      <fieldset>
+        <legend>Prayer pace</legend>
+        <div class="switch"><label><input type="radio" name="pace" value="even">Even pace</label><label><input type="radio" name="pace" value="manual">Manual</label></div>
+        <p id="paceHint"></p>
+        <label class="field" id="speedRow">Prayers per agent per hour<input type="number" name="speed" min="0.05" max="120" step="any" required></label>
+        <div class="field"><label for="count">Agents</label><label><input name="max" type="checkbox">Maximum</label><input id="count" name="agents" type="number" min="1" max="500" required></div>
+        <input id="slider" aria-label="Agent count" type="range" min="1" max="500">
+        <label class="field" id="silenceRow">Longest silence (minutes)<input name="longestSilence" type="number" min="1" max="1440" step="any" required></label>
+        <label class="field">Quota reserve (%)<input name="reserve" type="number" min="0" max="90" step="any" required></label>
+      </fieldset>
+      <section aria-label="Pace forecast" id="forecast"><h3 id="plan"></h3><p id="estimate"></p><p id="risk"></p><div id="limits"></div></section>
+      <fieldset>
+        <legend>Prayer model</legend>
+        <label class="field">Model<select name="model"></select></label>
+        <p id="modelHint"></p>
+        <label class="field">Language<select name="language"><option value="en">English</option><option value="ru">Russian</option></select></label>
+      </fieldset>
+      <fieldset><legend>Spheres of life</legend><p>The choir takes turns praying for you across all selected spheres.</p><div id="choice"></div></fieldset>
+      <p>Closing this tab leaves the engine running. Use Pause to stop new prayers.</p>
+      <div class="apply"><p id="formError" role="alert" hidden></p><button type="submit">Apply settings</button></div>
+    </form>
+  </template>
+</body>
+</html>

@@ -13,7 +13,9 @@
 
 [Quick start](#quick-start) · [Who prays](#who-prays) · [Settings](#settings) · [How it works](docs/HOW-IT-WORKS.md) · [API](docs/INTERFACE.md)
 
-<p><img src="docs/choir.webp" alt="A hooded choir bows under a rose window. The agents who pray lift their hands, and threads of light rise from them to the petals" width="100%"></p>
+<p><img src="docs/monastery.webp" alt="A monastery on a rock among misty mountains. Small agents gather in its chapels, and golden streams carry their prayers upwards" width="100%"></p>
+
+[Open the monastery in your browser](https://cheremuha31.github.io/orans/)
 
 </div>
 
@@ -23,11 +25,11 @@ In the Middle Ages people left money so that priests would pray for them every d
 
 ## Features
 
-- **A choir that moves.** Every agent has a place in it. The ones who pray lift their hands, and bows pass through the ranks like a wave.
-- **A window that shows the prayers.** Every sphere has a petal in the rose window. Each word rises to it as a spark on a thread of light, and the petal flares.
-- **Candles for the limits.** Each candle is a limit of your plan, as tall as what is left of it.
+- **A monastery that lives by itself.** The agents read, cook, work in the garden and sleep. The bell calls them to pray together. There are days, weather and feasts.
+- **Prayers you can see.** During a service golden streams carry the requests up from every court. Click one to read the whole prayer, or click an agent to follow it.
+- **A book of 17 spheres.** It shows what was asked for in each part of your life.
 - **Paced to your quota.** Orans reads the weekly and five-hour limits and spreads prayers so that they last until the reset.
-- **1 to 500 agents.** Set a number, or let Orans fit as many as the quota and your computer allow.
+- **1 to 500 agents.** Set a number, or let Orans fit as many as the quota and your computer allow. The monastery itself can have 12 to 10,000 residents.
 - **Your own intentions.** Write what to pray for in each sphere. [How to add them](#intentions)
 - **Prayer archive.** Finished prayers are saved in a local SQLite database.
 - **English and Russian** prayers.
@@ -46,7 +48,7 @@ npm start
 
 If PowerShell says that running scripts is disabled, use `npm.cmd start`.
 
-Your browser opens with a simulation. Press **Connect real AI** to choose who prays. Everything else is done in the interface.
+Your browser opens with a simulation. Press the book at the top, then **Connect real AI**, to choose who prays. Everything else is done in the interface.
 
 On Linux, `npm run app` puts Orans into the application menu, so that the terminal is no longer needed. When Orans is already running, it only opens the page. On macOS and Windows use **Install** in the menu of the browser instead. To stop it: **Who prays**, then **Quit Orans**.
 
@@ -80,7 +82,7 @@ This makes `dist/site`: plain files for any static host. The engine runs in the 
 
 ## Settings
 
-<img src="docs/settings-choir.jpg" alt="Settings panel with the pace, the number of agents, the quota reserve and a forecast" width="100%">
+<img src="docs/settings-monastery.jpg" alt="Settings panel with the pace, the number of agents, the quota reserve and a forecast" width="100%">
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -91,13 +93,13 @@ This makes `dist/site`: plain files for any static host. The engine runs in the 
 | Language | English | Language of the prayers: English or Russian |
 | Spheres | All 17 | What the agents pray for |
 
-The forecast in the panel updates as you change a setting. Press <kbd>H</kbd> to hide the controls.
+The forecast in the panel updates as you change a setting. The number of residents in the picture is in the menu of the clock.
 
-Closing the tab does not stop the prayers. Press **Pause**, or quit Orans in **Who prays**.
+Closing the tab does not stop the prayers. Press **Pause prayers**, or quit Orans in **Who prays**.
 
 ### Intentions
 
-To pray for something specific, open **Spheres**, choose one and write it down. The text stays on your device, but it is sent to the model as part of the prompt.
+To pray for something specific, open the book, choose a sphere, press **Sphere & intention** and write it down. The text stays on your device, but it is sent to the model as part of the prompt.
 
 ## Documentation
 
@@ -115,4 +117,4 @@ npm run check    # types, tests, file marks and a search for private data
 
 ## License
 
-The code, with the choir and the window it draws: [MIT](LICENSE). The photographs, the logo made from one of them, and the screenshots that show them have licenses of their own, mostly CC BY-SA, by David Iliff, Krzysztof Mizera, Jean-Pol Grandmont and DeFacto. [Details](web/assets/README.md)
+The code, with the monastery it draws: [MIT](LICENSE). The photographs, the logo and the two icons made from some of them, and the screenshots that show them have licenses of their own, mostly CC BY-SA, by Gage Skidmore, Luca Fazzolari, David Iliff, Krzysztof Mizera, Jean-Pol Grandmont and DeFacto. The sounds are CC0. [Details](web/assets/README.md)

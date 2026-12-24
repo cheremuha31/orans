@@ -15,31 +15,31 @@ People left money so that priests would pray for them, every day and for ever, a
 
 [Lincoln Cathedral](https://lincolncathedral.com/wp-content/uploads/2023/09/Final.pdf#page=6)
 
-Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it. The agents stand as a choir does in such a church: two sides, and an aisle between them.
+Three bishops, Fleming, Russell and Longland, built their chantry chapels in this church. Longland's was closed before anybody could pray in it. In the 2D scene the agents stand as a choir does in such a church: two sides, and an aisle between them.
 
 ### The agents
 
 [Mourners of the dukes of Burgundy, 1404 to 1445](https://clevelandart.org/art/1940.128)
 
-Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too. The choir here wears their hoods.
+Hooded figures who walk around a tomb and never stop mourning. They ask whoever comes by to pray too. The 2D choir wears their hoods.
 
 ### The window
 
 [North rose of Notre-Dame de Paris, about 1250](https://commons.wikimedia.org/wiki/File:Rozeta_Pary%C5%BC_notre-dame_chalger.jpg)
 
-Sixteen petals around one center: sixteen spheres of life around the one who calls.
+Sixteen petals around one center: sixteen spheres of life around the one who calls. The 2D choir prays under it.
 
 ### The candles
 
 [Asser, Life of King Alfred, 893](https://www.gutenberg.org/files/63384/63384-h/63384-h.htm)
 
-Alfred measured the hours he owed to God with six candles, each marked in twelve parts. A candle here is a limit of your plan. It is as tall as what is left of it.
+Alfred measured the hours he owed to God with six candles, each marked in twelve parts. A candle over the 2D choir is a limit of your plan. It is as tall as what is left of it.
 
 ### The hours
 
 [The canonical hours, and Pentiment, 2022](https://www.newadvent.org/cathen/12424a.htm)
 
-Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. The sky behind the choir is brighter by day.
+Monks divided the day into eight prayers, from Matins to Compline. The game Pentiment tells its time like this, and so does Orans. In the monastery the bell calls everybody to four of them.
 
 ### The page
 

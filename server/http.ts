@@ -1,4 +1,4 @@
-// AI-Model: claude-opus-5-6, gpt-6.3-astra
+// AI-Model: claude-opus-5-6, gpt-6.3-astra, gemini-neon
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
@@ -29,6 +29,7 @@ const types: Record<string, string> = {
   ".wasm": "application/wasm",
   ".mp3": "audio/mpeg",
   ".ogg": "audio/ogg",
+  ".webm": "audio/webm",
   ".txt": "text/plain; charset=utf-8",
 }
 
