@@ -76,7 +76,7 @@ test("the program starts, shows the monument, saves a prayer and quits", async (
   await once(child.stdout, "data")
   const base = `http://127.0.0.1:${port}`
   assert.match(await (await fetch(base)).text(), /<html/)
-  for (const path of ["/client.js", "/app.js", "/assets/mourners.glb", "/api/provenance"]) assert.equal((await fetch(base + path)).status, 200, path)
+  for (const path of ["/client.js", "/app.js", "/assets/mark.webp", "/api/provenance"]) assert.equal((await fetch(base + path)).status, 200, path)
   const { options, current } = (await (await fetch(`${base}/api/source`)).json()) as { options: string[]; current: string }
   assert.deepEqual([current, options.length], ["simulation", 6])
   const send = (method: string, path: string, body: object) =>
