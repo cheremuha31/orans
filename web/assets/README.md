@@ -1,7 +1,7 @@
-<!-- AI-Model: claude-opus-5-6, gemini-neon -->
+<!-- AI-Model: claude-opus-5-6, gemini-neon, gpt-6.3-astra -->
 # Where the pictures come from
 
-No image generator made anything here. The two portraits in `icons/` were repainted from photographs by code that an AI wrote. The photographs keep their own licenses, the MIT license of the code does not cover them.
+The photographs keep their own licenses. The MIT license of the code does not cover them.
 
 The monastery, and the choir in the earlier 2D scene, are drawn by the code.
 
@@ -36,7 +36,11 @@ Its files `mourners.glb`, `nave.webp` and `glass.webp` are gone from this folder
 
 [Phosphor Icons](https://phosphoricons.com), Copyright (c) 2023 Phosphor Icons.
 
-## `icons/`: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+## `icons/`: the two panels in the chapel
+
+Astra used the Antigravity image tool to generate a diptych of Mads Mikkelsen, then split it into `mads-0.webp` (cross) and `mads-1.webp` (book). The two paintings are fictional. No source photograph was used.
+
+The previous panels, visible in version `eb87e3c`, were based on these photographs:
 
 - `mads-0.webp`: adapted from [Mads Mikkelsen by Gage Skidmore](https://commons.wikimedia.org/wiki/File:Mads_Mikkelsen_(28019521524)_(cropped).jpg), CC BY-SA 2.0
 - `mads-1.webp`: adapted from [Mads Mikkelsen by Luca Fazzolari](https://commons.wikimedia.org/wiki/File:Mads_Mikkelsen_at_82nd_Venice_International_Film_Festival_(cropped_II).jpg), CC BY-SA 4.0

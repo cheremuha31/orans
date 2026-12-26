@@ -1,4 +1,4 @@
-<!-- AI-Model: claude-opus-5-6 -->
+<!-- AI-Model: claude-opus-5-6, gpt-6.3-astra -->
 <div align="center">
 
 <img src="docs/logo.png" alt="Orans logo" width="88">
@@ -117,4 +117,4 @@ npm run check    # types, tests, file marks and a search for private data
 
 ## License
 
-The code, with the monastery it draws: [MIT](LICENSE). The photographs, the logo and the two icons made from some of them, and the screenshots that show them have licenses of their own, mostly CC BY-SA, by Gage Skidmore, Luca Fazzolari, David Iliff, Krzysztof Mizera, Jean-Pol Grandmont and DeFacto. The sounds are CC0. [Details](web/assets/README.md)
+The code, with the monastery it draws: [MIT](LICENSE). The two chapel portraits are AI-generated. The photographs, the logo and the screenshots showing those photographs have separate licenses, mostly CC BY-SA. The sounds are CC0. [Details](web/assets/README.md)

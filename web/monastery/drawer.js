@@ -143,7 +143,7 @@ export function createDrawer({ getState, isConnected, onFocusAgent }) {
     body.append(node("p", "The last page of an old book says who made it. Here it says which AI."))
     const pictures = node(
       "p",
-      "Orans draws the 3D abbey, terraced courts and residents in your browser. Ambient recordings are CC0 from Freesound; gilt icons are adapted from photographs under CC BY-SA 2.0 and 4.0. "
+      "Orans draws the 3D abbey, terraced courts and residents in your browser. The two gilt portraits are AI-generated. Ambient recordings are CC0 from Freesound. "
     )
     pictures.append(source("Sources", "https://github.com/cheremuha31/orans/blob/main/web/assets/README.md"))
     body.append(
